@@ -1,37 +1,39 @@
 schema = 1
 source = "polymath-skills-dev"
-source_version = "0.45.0"
-source_commit = "e078159"
-installed_at = "2026-10-06T04:14:51Z"
+source_version = "0.50.2"
+source_commit = "0d3c7cd"
+installed_at = "2026-12-26T07:35:23Z"
 scope = "repo"
 ide = "both"
 track = "tool"
-addons = "superprompt,prompt-uplift,python-stack,browser-qa,playwright-cli,web-frontend-bootstrap,independent-audit,remediate-audit,agentic-debugging,web-search,retrieve-evidence"
+addons = "superprompt,prompt-uplift,python-stack,browser-qa,playwright-cli,web-frontend-bootstrap,independent-audit,remediate-audit,agentic-debugging,web-search,retrieve-evidence,audit-evidence"
 
 [skills]
-cli-package-design = { version = 2 }
+cli-package-design = { version = 3 }
 repo-memory = { version = 3 }
+scratch-lifecycle = { version = 2 }
 superprompt = { version = 1 }
 frontier-prompt-uplift = { version = 1 }
 python-cli-app = { version = 2 }
 python-style-guide = { version = 5 }
 python-test-harness = { version = 1 }
-playwright-browser-qa = { version = 4 }
+playwright-browser-qa = { version = 5 }
 playwright = { version = 2 }
 web-frontend-bootstrap = { version = 1 }
-independent-audit = { version = 10 }
-agent-cli-tools = { version = 4 }
-remediate-audit = { version = 7 }
-agentic-debugging = { version = 1 }
-project-web-search = { version = 3 }
+independent-audit = { version = 12 }
+agent-cli-tools = { version = 6 }
+remediate-audit = { version = 9 }
+agentic-debugging = { version = 2 }
+project-web-search = { version = 4 }
 retrieve-source-evidence = { version = 3 }
+maintain-audit-evidence = { version = 3 }
 
 [[files]]
 path = ".agents/skills/cli-package-design/SKILL.md"
-sha256 = "dca306c45bfd25e5a8e772d4deba9d152df48735a3dc3b35cc9535ea4799ddef"
+sha256 = "7df51cfe534acbc7971d36ea5dd2ad6d1ca1851796b6728b887fdf3948b3a188"
 [[files]]
 path = ".agents/skills/cli-package-design/assets/templates/cli-contract-v1.md"
-sha256 = "5c5c69b51fe877535c5f2f48703df6cb0802490f15aa60d00f0f58cfd6afa8d5"
+sha256 = "cab816686041f227719abb85bf7cc903c0848054c087e02d0726f676725d6a5c"
 [[files]]
 path = ".agents/skills/cli-package-design/assets/templates/command-manifest.schema.json"
 sha256 = "135685af45ec79e65972797b8868cea1a09d6d09be7142d15257536e3a3b6995"
@@ -67,10 +69,10 @@ path = ".agents/skills/cli-package-design/agents/openai.yaml"
 sha256 = "94358afc01b35a9adf8fe245274062d75c7a98fc168261200db1fbf0d7edf399"
 [[files]]
 path = ".claude/skills/cli-package-design/SKILL.md"
-sha256 = "dca306c45bfd25e5a8e772d4deba9d152df48735a3dc3b35cc9535ea4799ddef"
+sha256 = "7df51cfe534acbc7971d36ea5dd2ad6d1ca1851796b6728b887fdf3948b3a188"
 [[files]]
 path = ".claude/skills/cli-package-design/assets/templates/cli-contract-v1.md"
-sha256 = "5c5c69b51fe877535c5f2f48703df6cb0802490f15aa60d00f0f58cfd6afa8d5"
+sha256 = "cab816686041f227719abb85bf7cc903c0848054c087e02d0726f676725d6a5c"
 [[files]]
 path = ".claude/skills/cli-package-design/assets/templates/command-manifest.schema.json"
 sha256 = "135685af45ec79e65972797b8868cea1a09d6d09be7142d15257536e3a3b6995"
@@ -152,6 +154,36 @@ sha256 = "01dd7cf070057330cffa960c5ae6fcac1f8bf9884246abe1787c3a9fadda1430"
 [[files]]
 path = "scripts/polymath/repo-memory/memory_audit.sh"
 sha256 = "a4742fc2e38282571df6b3324a6cc454c79d68cfe56883eb24536d02a3ff69c1"
+[[files]]
+path = ".agents/skills/scratch-lifecycle/SKILL.md"
+sha256 = "cd4b586ec5579d35dea974f3969368e6d6028ca58a8e50d8c53b7ac19072deef"
+[[files]]
+path = ".agents/skills/scratch-lifecycle/assets/templates/agents-md-scratch-block-v1.md"
+sha256 = "7c527d7a356f7ad8bbb7db62ac80c462423fd2bc380787ce826d766abbf976e3"
+[[files]]
+path = ".agents/skills/scratch-lifecycle/references/why.md"
+sha256 = "930ef71d8ce4653b0f306bf6bee0ba6a9fa1ce0e9d88fd70885cda777ae965fb"
+[[files]]
+path = ".agents/skills/scratch-lifecycle/scripts/scratch.sh"
+sha256 = "4f2888c2d0242dfe2292d9b4c8aac579da6b151d7288d106300c4d7259845eb9"
+[[files]]
+path = ".agents/skills/scratch-lifecycle/agents/openai.yaml"
+sha256 = "70b1fcebd5d33ef784d1d2a3053e55a56f54882d3bcf111f1e26101737369d11"
+[[files]]
+path = ".claude/skills/scratch-lifecycle/SKILL.md"
+sha256 = "cd4b586ec5579d35dea974f3969368e6d6028ca58a8e50d8c53b7ac19072deef"
+[[files]]
+path = ".claude/skills/scratch-lifecycle/assets/templates/agents-md-scratch-block-v1.md"
+sha256 = "7c527d7a356f7ad8bbb7db62ac80c462423fd2bc380787ce826d766abbf976e3"
+[[files]]
+path = ".claude/skills/scratch-lifecycle/references/why.md"
+sha256 = "930ef71d8ce4653b0f306bf6bee0ba6a9fa1ce0e9d88fd70885cda777ae965fb"
+[[files]]
+path = ".claude/skills/scratch-lifecycle/scripts/scratch.sh"
+sha256 = "4f2888c2d0242dfe2292d9b4c8aac579da6b151d7288d106300c4d7259845eb9"
+[[files]]
+path = "scripts/polymath/scratch-lifecycle/scratch.sh"
+sha256 = "4f2888c2d0242dfe2292d9b4c8aac579da6b151d7288d106300c4d7259845eb9"
 [[files]]
 path = ".agents/skills/superprompt/SKILL.md"
 sha256 = "3b7046f17b869f81e1905b6fd237dc1e7a8c63da5d7a85dd7b564177895fa824"
@@ -562,13 +594,13 @@ path = "scripts/polymath/python-test-harness/run_qa_matrix.sh"
 sha256 = "962358df7606448ede9994d5cd84ae3164eff373ebbdebfffb53fe091cadb423"
 [[files]]
 path = ".agents/skills/playwright-browser-qa/SKILL.md"
-sha256 = "9d436835b0b2b3b5b52699e79e0693afae3b121338d1d6b5381483b6d30f9fdf"
+sha256 = "882b5044b95774377280b0e2cb03bc434fef3a1d4d1b23322fa8c4278e591dde"
 [[files]]
 path = ".agents/skills/playwright-browser-qa/references/authoring-and-debugging.md"
 sha256 = "9935ff776d9734716bb56f3f1084cf5b63d517a152471ea7e43e40adda2e182a"
 [[files]]
 path = ".agents/skills/playwright-browser-qa/references/guide-browser-qa.md"
-sha256 = "fd3bd50d646e32924a405340730be1f73edf15822008a3b5c0cb008073b1945d"
+sha256 = "eade9175052dd947bb84fb2fa313086ceb60a6459089c19e2dc346d05db89c82"
 [[files]]
 path = ".agents/skills/playwright-browser-qa/references/quickstart-and-baseline.md"
 sha256 = "0a5c6c9a75b903691425b81fc4f9f85afa2b2367f207786f39357b5288f9214d"
@@ -583,13 +615,13 @@ path = ".agents/skills/playwright-browser-qa/agents/openai.yaml"
 sha256 = "9bbae29d5e8e438bff443124bf136bea82fd1b4237dc72185f67c6ca8b168d33"
 [[files]]
 path = ".claude/skills/playwright-browser-qa/SKILL.md"
-sha256 = "9d436835b0b2b3b5b52699e79e0693afae3b121338d1d6b5381483b6d30f9fdf"
+sha256 = "882b5044b95774377280b0e2cb03bc434fef3a1d4d1b23322fa8c4278e591dde"
 [[files]]
 path = ".claude/skills/playwright-browser-qa/references/authoring-and-debugging.md"
 sha256 = "9935ff776d9734716bb56f3f1084cf5b63d517a152471ea7e43e40adda2e182a"
 [[files]]
 path = ".claude/skills/playwright-browser-qa/references/guide-browser-qa.md"
-sha256 = "fd3bd50d646e32924a405340730be1f73edf15822008a3b5c0cb008073b1945d"
+sha256 = "eade9175052dd947bb84fb2fa313086ceb60a6459089c19e2dc346d05db89c82"
 [[files]]
 path = ".claude/skills/playwright-browser-qa/references/quickstart-and-baseline.md"
 sha256 = "0a5c6c9a75b903691425b81fc4f9f85afa2b2367f207786f39357b5288f9214d"
@@ -664,10 +696,10 @@ path = ".claude/skills/web-frontend-bootstrap/SKILL.md"
 sha256 = "444b17ba1c6d25d82738c4ede5985622f118bfbda550d7d8f18d312df3ce6b20"
 [[files]]
 path = ".agents/skills/independent-audit/SKILL.md"
-sha256 = "f745bf3ef0736e2ee56bc802ed1375f5d26e966b0b21f591933059be8e5e3e90"
+sha256 = "0605a181608fdf67c4f4805fc81a208fbd6dcc97edd2ba3672c6f753a695fad3"
 [[files]]
 path = ".agents/skills/independent-audit/assets/audit-report-template.md"
-sha256 = "998b3a52630fae6da0b361f8536b97edf2b8f0f644b2fbf9945cc02e3472ce64"
+sha256 = "699b520e309ca64816bec1d35a13be2358e91bf0d7fc064d258b9f8531d3cdda"
 [[files]]
 path = ".agents/skills/independent-audit/assets/auditee-claims-register-template.md"
 sha256 = "5005fb518c9ea8d8884537db99f829cc1c378cae1b80d4beb3051cf5636e3b0f"
@@ -691,7 +723,7 @@ path = ".agents/skills/independent-audit/references/development-acceptance-audit
 sha256 = "427bfb772ff91b75f455e9064a66bdc5352c55b2069f521694abf2f2270321e9"
 [[files]]
 path = ".agents/skills/independent-audit/references/evidence-safety-and-authority.md"
-sha256 = "b21a20075e5a15cc687ddfa72a393a006547b0ca819503aca8329248e9ea7fa1"
+sha256 = "9711c588ef5d9c530627279ab2fad2d134b3649e128af7a67ec9a074a798a44e"
 [[files]]
 path = ".agents/skills/independent-audit/references/invoking-an-audit.md"
 sha256 = "03c22c5f23f67ca69041be97d7ee2f4530220d7db8b19f97f553ff2963c2e19f"
@@ -712,10 +744,10 @@ path = ".agents/skills/independent-audit/agents/openai.yaml"
 sha256 = "9f0269e79ef219639391889aaffbf8a3e35bdb2efa4786a17946c5f9891539a8"
 [[files]]
 path = ".claude/skills/independent-audit/SKILL.md"
-sha256 = "b5df684d1858cd927e0f1a2a4f3edd7ffef08c11738b1fc6d951fcbb5ca57785"
+sha256 = "d9f28bc5b66c423a3d5dc8283ca26eba6e8898c8931e256dbbf22e74cd44e5e6"
 [[files]]
 path = ".claude/skills/independent-audit/assets/audit-report-template.md"
-sha256 = "998b3a52630fae6da0b361f8536b97edf2b8f0f644b2fbf9945cc02e3472ce64"
+sha256 = "699b520e309ca64816bec1d35a13be2358e91bf0d7fc064d258b9f8531d3cdda"
 [[files]]
 path = ".claude/skills/independent-audit/assets/auditee-claims-register-template.md"
 sha256 = "5005fb518c9ea8d8884537db99f829cc1c378cae1b80d4beb3051cf5636e3b0f"
@@ -739,7 +771,7 @@ path = ".claude/skills/independent-audit/references/development-acceptance-audit
 sha256 = "427bfb772ff91b75f455e9064a66bdc5352c55b2069f521694abf2f2270321e9"
 [[files]]
 path = ".claude/skills/independent-audit/references/evidence-safety-and-authority.md"
-sha256 = "b21a20075e5a15cc687ddfa72a393a006547b0ca819503aca8329248e9ea7fa1"
+sha256 = "9711c588ef5d9c530627279ab2fad2d134b3649e128af7a67ec9a074a798a44e"
 [[files]]
 path = ".claude/skills/independent-audit/references/invoking-an-audit.md"
 sha256 = "03c22c5f23f67ca69041be97d7ee2f4530220d7db8b19f97f553ff2963c2e19f"
@@ -757,52 +789,52 @@ path = ".claude/skills/independent-audit/references/skill-package-audits.md"
 sha256 = "593f219895a3f2df50bd6146657d2475575ec03c3e454240e4d6e3a8b4f3a4a1"
 [[files]]
 path = ".agents/skills/agent-cli-tools/SKILL.md"
-sha256 = "2112e0c08c0ec28c71370b022115bcc7663e087bb06ce01f5e3b283551d7ecd8"
+sha256 = "6ea4fb46df90588ff0deac757eca1845e2cb9d6717a65fc215cdfbbe0f93691a"
 [[files]]
 path = ".agents/skills/agent-cli-tools/references/catalog-by-task.md"
-sha256 = "3e4c4e6c39c125184d03915f0ac0315649e89396f205d11e2e80c370e6e1de9b"
+sha256 = "bfc67b955bc4f22e2615260d17bed950d1edaeba19d741f1227099190bfbd001"
 [[files]]
 path = ".agents/skills/agent-cli-tools/references/catalog-by-tier.md"
-sha256 = "15220319390a30eb9ae4a72f62f509bae4199726ad24b4baaac5566af6973db2"
+sha256 = "aca229993f69b8a3908e01f076d15821b7ce2fdf92d65cf995785f99282ce761"
 [[files]]
 path = ".agents/skills/agent-cli-tools/references/language-clusters.md"
-sha256 = "fad9501cc885da94e090429caddaabb7b31396cf70f4963036aa3a428df90311"
+sha256 = "a4cac88bc75735f217be77e78b147fc165a04ea80cb3b3cc35ae7be8dcc5c56a"
 [[files]]
 path = ".agents/skills/agent-cli-tools/references/macos-builtins.md"
 sha256 = "76f7113e65d3d348c017dd251a3218cc1725cc36489e25d59af1d66e3b882a4a"
 [[files]]
 path = ".agents/skills/agent-cli-tools/scripts/cli-audit.sh"
-sha256 = "2e6d4fa106dd0b179205bcaad93c0f3bd31aa2c47737d9aedb8d9cbf754a87d1"
+sha256 = "dcfbbdc8fa049c753c96a1154ec127d20164d60a08f1051b7fe198121b481e4d"
 [[files]]
 path = ".agents/skills/agent-cli-tools/agents/openai.yaml"
 sha256 = "81ba9e3eaed1c6db17c37e589b04a0edf9786a03ee2cd292d939fb5afe05beb6"
 [[files]]
 path = ".claude/skills/agent-cli-tools/SKILL.md"
-sha256 = "2112e0c08c0ec28c71370b022115bcc7663e087bb06ce01f5e3b283551d7ecd8"
+sha256 = "6ea4fb46df90588ff0deac757eca1845e2cb9d6717a65fc215cdfbbe0f93691a"
 [[files]]
 path = ".claude/skills/agent-cli-tools/references/catalog-by-task.md"
-sha256 = "3e4c4e6c39c125184d03915f0ac0315649e89396f205d11e2e80c370e6e1de9b"
+sha256 = "bfc67b955bc4f22e2615260d17bed950d1edaeba19d741f1227099190bfbd001"
 [[files]]
 path = ".claude/skills/agent-cli-tools/references/catalog-by-tier.md"
-sha256 = "15220319390a30eb9ae4a72f62f509bae4199726ad24b4baaac5566af6973db2"
+sha256 = "aca229993f69b8a3908e01f076d15821b7ce2fdf92d65cf995785f99282ce761"
 [[files]]
 path = ".claude/skills/agent-cli-tools/references/language-clusters.md"
-sha256 = "fad9501cc885da94e090429caddaabb7b31396cf70f4963036aa3a428df90311"
+sha256 = "a4cac88bc75735f217be77e78b147fc165a04ea80cb3b3cc35ae7be8dcc5c56a"
 [[files]]
 path = ".claude/skills/agent-cli-tools/references/macos-builtins.md"
 sha256 = "76f7113e65d3d348c017dd251a3218cc1725cc36489e25d59af1d66e3b882a4a"
 [[files]]
 path = ".claude/skills/agent-cli-tools/scripts/cli-audit.sh"
-sha256 = "2e6d4fa106dd0b179205bcaad93c0f3bd31aa2c47737d9aedb8d9cbf754a87d1"
+sha256 = "dcfbbdc8fa049c753c96a1154ec127d20164d60a08f1051b7fe198121b481e4d"
 [[files]]
 path = "scripts/polymath/agent-cli-tools/cli-audit.sh"
-sha256 = "2e6d4fa106dd0b179205bcaad93c0f3bd31aa2c47737d9aedb8d9cbf754a87d1"
+sha256 = "dcfbbdc8fa049c753c96a1154ec127d20164d60a08f1051b7fe198121b481e4d"
 [[files]]
 path = ".agents/skills/remediate-audit/SKILL.md"
-sha256 = "e45871f740e0524e87f8c1fac1ff4b803b805f7d2effb723ada2f27463cd394f"
+sha256 = "8b7d7b764691d0b6785184fac510203f5b917d3b70d2a66dfacd6985e4f6ddb1"
 [[files]]
 path = ".agents/skills/remediate-audit/assets/remediation-record-template.md"
-sha256 = "82c9155893ea2210ab18daf684db4cd0c51cdb4a5c1872a43a66c191a91b1174"
+sha256 = "f6693cc45ab0cecfe240f57fb84de868e09e65bc2d910bc68acd862d98a65edf"
 [[files]]
 path = ".agents/skills/remediate-audit/references/calibration-record.md"
 sha256 = "98febbd98b12e210856d23bec53dfa0471d79a4ca7ba5362c098ca42a8470fd9"
@@ -811,16 +843,16 @@ path = ".agents/skills/remediate-audit/agents/openai.yaml"
 sha256 = "57604fadfdbfe50265a74c43f44ee48c5e63c009698e84db5afac3e91a881158"
 [[files]]
 path = ".claude/skills/remediate-audit/SKILL.md"
-sha256 = "e45871f740e0524e87f8c1fac1ff4b803b805f7d2effb723ada2f27463cd394f"
+sha256 = "8b7d7b764691d0b6785184fac510203f5b917d3b70d2a66dfacd6985e4f6ddb1"
 [[files]]
 path = ".claude/skills/remediate-audit/assets/remediation-record-template.md"
-sha256 = "82c9155893ea2210ab18daf684db4cd0c51cdb4a5c1872a43a66c191a91b1174"
+sha256 = "f6693cc45ab0cecfe240f57fb84de868e09e65bc2d910bc68acd862d98a65edf"
 [[files]]
 path = ".claude/skills/remediate-audit/references/calibration-record.md"
 sha256 = "98febbd98b12e210856d23bec53dfa0471d79a4ca7ba5362c098ca42a8470fd9"
 [[files]]
 path = ".agents/skills/agentic-debugging/SKILL.md"
-sha256 = "ef745a45b1b5a5d3ca88e088fb565cc63d84107ac475a2d889c1fadc290dcdde"
+sha256 = "61401b47fde97f05c8dc043092286176333f87a7481b1f5a34df148e26361e53"
 [[files]]
 path = ".agents/skills/agentic-debugging/assets/evidence-record.schema.json"
 sha256 = "a085b750686fbb2e7114444b5b8c62b475fd2482f426ee64285e5f5ce9dd2a78"
@@ -865,7 +897,7 @@ path = ".agents/skills/agentic-debugging/agents/openai.yaml"
 sha256 = "005ae0d0ae82ba8e1b6b1970758ae3301add6fb66440c07f651029955465151c"
 [[files]]
 path = ".claude/skills/agentic-debugging/SKILL.md"
-sha256 = "f79f8f76b4d6a2d650ad4fc571c958775458ff30ab11168450edbdab10cff318"
+sha256 = "078d6558e5e3940cd732625b689778881ce889890a8e13bee6eeeaac47b4af00"
 [[files]]
 path = ".claude/skills/agentic-debugging/assets/evidence-record.schema.json"
 sha256 = "a085b750686fbb2e7114444b5b8c62b475fd2482f426ee64285e5f5ce9dd2a78"
@@ -919,10 +951,10 @@ path = "scripts/polymath/agentic-debugging/probe_cleanup.sh"
 sha256 = "95c28934b826eb321910dbe1b010e2e7ad9e26b3eed1cc45063f2a1156500bc4"
 [[files]]
 path = ".agents/skills/project-web-search/SKILL.md"
-sha256 = "0502d01d11e96604b7f3d928499c9250221dbf36428cfd53e96cc9d9b8cdd840"
+sha256 = "7c2383be58a6d065f56cc59665170b9d6b8319d9d02180bc9583e610e1039f52"
 [[files]]
 path = ".agents/skills/project-web-search/references/brave-search-api.md"
-sha256 = "356e010534df10ff5862c415d964c1e156dc053c1ac418408ae3ce57d02012b4"
+sha256 = "8b1d83a6f3dd1ddfff274eb9838d89d1d816bf934e5160ec53102edbea20d8bb"
 [[files]]
 path = ".agents/skills/project-web-search/references/repo-grounded-search-workflow.md"
 sha256 = "95b4b4e5c0c5298b3575a900e68b7670c24430840eb0d5014ce28ede4bc48cc4"
@@ -934,10 +966,10 @@ path = ".agents/skills/project-web-search/agents/openai.yaml"
 sha256 = "e654841223712156731eb28df76d9f3b13fcb39f2bce15a3505d3d68cf3e253a"
 [[files]]
 path = ".claude/skills/project-web-search/SKILL.md"
-sha256 = "0502d01d11e96604b7f3d928499c9250221dbf36428cfd53e96cc9d9b8cdd840"
+sha256 = "7c2383be58a6d065f56cc59665170b9d6b8319d9d02180bc9583e610e1039f52"
 [[files]]
 path = ".claude/skills/project-web-search/references/brave-search-api.md"
-sha256 = "356e010534df10ff5862c415d964c1e156dc053c1ac418408ae3ce57d02012b4"
+sha256 = "8b1d83a6f3dd1ddfff274eb9838d89d1d816bf934e5160ec53102edbea20d8bb"
 [[files]]
 path = ".claude/skills/project-web-search/references/repo-grounded-search-workflow.md"
 sha256 = "95b4b4e5c0c5298b3575a900e68b7670c24430840eb0d5014ce28ede4bc48cc4"
@@ -998,6 +1030,48 @@ sha256 = "18d819b4b274945b0e65e6e850a08700de4b4e3169667d0be393f873a064971f"
 [[files]]
 path = "scripts/polymath/retrieve-source-evidence/classify_content.py"
 sha256 = "18d819b4b274945b0e65e6e850a08700de4b4e3169667d0be393f873a064971f"
+[[files]]
+path = ".agents/skills/maintain-audit-evidence/SKILL.md"
+sha256 = "37fe4c05165aede2fa7f02bb1e8bfcbfbf07d0933e6e69c6d039de06fad04fa5"
+[[files]]
+path = ".agents/skills/maintain-audit-evidence/assets/evidence-ledger-template.md"
+sha256 = "95e35b0da5d755464a1c4b9eb537f230044e944e228969f510bbb632069192b0"
+[[files]]
+path = ".agents/skills/maintain-audit-evidence/references/handoff-projection.md"
+sha256 = "77c741532b98d7c715e2b07ed175da629c45441bb3bcfdf1c568f1eb58b1a81d"
+[[files]]
+path = ".agents/skills/maintain-audit-evidence/references/ledger-mechanics.md"
+sha256 = "a21906e00b95d13081f3c18a6d632d26506c985a17ed609de50b0a028fedc3f9"
+[[files]]
+path = ".agents/skills/maintain-audit-evidence/references/trust-tiers-and-thresholds.md"
+sha256 = "855854d771d2149a3895fd5f3a1be7072e4211385c1df69b542adc59ade62c59"
+[[files]]
+path = ".agents/skills/maintain-audit-evidence/scripts/ledger_stale_check.sh"
+sha256 = "f265127817cfd4b6cec9f9780e04a6bd057d38d7eb83ebe1dee0ac3e97ffe72c"
+[[files]]
+path = ".agents/skills/maintain-audit-evidence/agents/openai.yaml"
+sha256 = "f015c2fa4184f5285421956981daf56f1b70e8ea081a83c8efcd82b4e8a8f2d2"
+[[files]]
+path = ".claude/skills/maintain-audit-evidence/SKILL.md"
+sha256 = "37fe4c05165aede2fa7f02bb1e8bfcbfbf07d0933e6e69c6d039de06fad04fa5"
+[[files]]
+path = ".claude/skills/maintain-audit-evidence/assets/evidence-ledger-template.md"
+sha256 = "95e35b0da5d755464a1c4b9eb537f230044e944e228969f510bbb632069192b0"
+[[files]]
+path = ".claude/skills/maintain-audit-evidence/references/handoff-projection.md"
+sha256 = "77c741532b98d7c715e2b07ed175da629c45441bb3bcfdf1c568f1eb58b1a81d"
+[[files]]
+path = ".claude/skills/maintain-audit-evidence/references/ledger-mechanics.md"
+sha256 = "a21906e00b95d13081f3c18a6d632d26506c985a17ed609de50b0a028fedc3f9"
+[[files]]
+path = ".claude/skills/maintain-audit-evidence/references/trust-tiers-and-thresholds.md"
+sha256 = "855854d771d2149a3895fd5f3a1be7072e4211385c1df69b542adc59ade62c59"
+[[files]]
+path = ".claude/skills/maintain-audit-evidence/scripts/ledger_stale_check.sh"
+sha256 = "f265127817cfd4b6cec9f9780e04a6bd057d38d7eb83ebe1dee0ac3e97ffe72c"
+[[files]]
+path = "scripts/polymath/maintain-audit-evidence/ledger_stale_check.sh"
+sha256 = "f265127817cfd4b6cec9f9780e04a6bd057d38d7eb83ebe1dee0ac3e97ffe72c"
 [[files]]
 path = "scripts/polymath/check-readiness.sh"
 sha256 = "2f675c99f4db232ba5cdf8c29b07a7c97baf5897ff9392969cba6955b5c1d69c"

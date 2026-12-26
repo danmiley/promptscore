@@ -22,7 +22,7 @@ invisible to everything else.
 
 | Location | Reaches | Misses |
 | --- | --- | --- |
-| `~/.zshrc`, `~/.bashrc` | interactive shells only | scripts, agent shell tools, cron, `launchd`, any non-interactive child |
+| `~/.zshrc`, `~/.bashrc` | interactive shells and the processes they launch | processes with no interactive shell above them: desktop-app agent shells, cron, `launchd`, CI |
 | `~/.zshenv` | every zsh, interactive or not | non-zsh processes started outside a shell |
 | `~/.zprofile`, `~/.bash_profile`, `~/.profile` | login shells | non-login shells, most spawned processes |
 | MCP client configuration | the MCP server process | every other process, including the agent's own shell |
@@ -33,8 +33,11 @@ invisible to everything else.
 Shell rule behind the top two rows: zsh reads `~/.zshenv` for *every*
 invocation and `~/.zshrc` only for interactive ones; bash reads `~/.bashrc`
 only for interactive shells and `$BASH_ENV` (when set) for non-interactive
-ones. So `export KEY=...` in `~/.zshrc` works all day in a terminal and is
-absent from every script the terminal launches.
+ones. An exported variable is inherited by child processes, so `export KEY=...`
+in `~/.zshrc` reaches every script started from that terminal. It is absent
+from any process that no interactive shell started: an agent shell spawned by
+a desktop app, cron, `launchd`, a CI job. Probe from the process that actually
+needs the key, not from a terminal.
 
 ### Safe Probes
 
@@ -58,7 +61,7 @@ small live call. A callable listed but never exercised is presence, not proof.
 | --- | --- |
 | Tool call succeeds, key lane empty | key is in MCP configuration only; scripts stay blind |
 | Key lane set, no Brave callable | scripts can search; the agent cannot call Brave itself |
-| Key lane set only in an interactive shell | terminal works, every automated lane fails |
+| Key lane set only in an interactive shell | the terminal and what it launches work; processes not started from it fail |
 | Neither | no Brave access; degrade to local-only and say so |
 
 ### Remediation Is Standing Configuration
@@ -87,11 +90,12 @@ looks identical to no key at all from here.
 ## Recommended Pattern
 
 ```text
-query 1 -> inspect/open target page -> wait ~1.5s
-query 2 -> inspect/open target page -> wait ~1.5s
+query 1 -> inspect/open target page -> ~1.5s elapsed since query 1
+query 2 -> inspect/open target page -> ~1.5s elapsed since query 2
 query 3 -> inspect/open target page
 ```
 
+- Spacing is elapsed time between calls; inspecting results counts toward it.
 - Keep query batches small, usually 5-8 high-value calls at most.
 - Request small result counts unless broad discovery is necessary.
 - Use Brave to find candidate pages, then open primary pages directly.
@@ -111,7 +115,9 @@ query 3 -> inspect/open target page
 2. Wait 5-10 seconds.
 3. Retry one targeted query serially.
 4. If the retry succeeds, slow down to 2-3 seconds between calls.
-5. If it fails, use standard web search or direct URLs and note the fallback in the research log.
+5. If it fails and Brave is mandatory for the task, stop and report the rate
+   limit. If a fallback is permitted, use standard web search or direct URLs,
+   name the provider used, and note the fallback in the research log.
 
 ## Search-Effort Note
 

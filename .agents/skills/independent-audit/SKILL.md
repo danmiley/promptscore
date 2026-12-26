@@ -3,7 +3,7 @@ name: independent-audit
 description: "Use when work needs independent verification at a decision point and a decision-grade report: a branch or release candidate before tag/merge, completed development work against a build prompt or acceptance criteria, a milestone against its design doc, a design/plan/roadmap before build starts, a corpus of artifacts against one standard, an agent skill package, or security/performance/process surfaces. Trigger on 'audit', 'independent review', 'release gate check', 'act as auditor', 'verify this work meets the spec', or when handed a notes-to-auditor brief or a producer evidence ledger. Read-only by default: inspect and report, never fix. Not for reviewing your own in-progress diff (use ordinary review/verify workflows) and not for executing fixes from an existing audit report (remediation is a separate task with separate authority)."
 license: MIT
 metadata:
-  version: "10"
+  version: "12"
   track: addon
   model-posture: high-reasoning
 ---
@@ -40,7 +40,7 @@ Strongest: a different agent/model from the implementer, in a clean environment.
 ## Preflight (before any audit work)
 1. Snapshot subject state and declare its Git durability in the report's `subject-basis` field: branch/commit hashes; staged, unstaged, and untracked paths; relevant tool versions; which changes are user-owned.
 2. Default to read-only. Confirm with the requester whether anything beyond inspection is authorized.
-3. Classify every planned check — local read-only, local mutating, destructive, networked, privileged, production-impacting, or human-required. Isolate mutating checks in a scratch clone/worktree/install target. Get explicit authorization for anything destructive, privileged, credentialed, load-generating, or production-touching.
+3. Classify every planned check — local read-only, local mutating, destructive, networked, privileged, production-impacting, or human-required. Isolate mutating checks in a scratch clone/worktree/install target made with `scratch-lifecycle` (`leftovers`, then `new --purpose audit`, then `mk` for each clone, worktree, build dir, and install target): one leased root on the subject's volume, outside its working tree, with every path recorded as it is created. Get explicit authorization for anything destructive, privileged, credentialed, load-generating, or production-touching.
 4. Preserve evidence without overwriting subject artifacts; redact secrets, tokens, PII, and private URLs from the report; at close, compare final state against the snapshot and disclose any audit-caused mutation.
 
 Open `references/evidence-safety-and-authority.md` for the full preflight, the claim-type evidence matrix, and mutation-isolation patterns before your first audit in a session.
@@ -59,7 +59,7 @@ Open `references/evidence-safety-and-authority.md` for the full preflight, the c
 9. **Escalate systemically — but economically.** For each finding ask what missing rule, test, or gate allowed it; recommend a new permanent rule only when the escalation-economics test passes, and name the owner surface and the acceptance check that shows the rule is in force for any rule you recommend.
 10. **Credit what works and record validation evidence.** Verified strengths with the same specificity as defects; then four lists — ran-and-passed, ran-and-failed (with output), not performed (with why), not applicable. The not-performed list is a trust feature.
 11. **Issue the verdict.** A numbered, dependency-ordered fix list a downstream agent can follow top-to-bottom; an explicit gate disposition; the exact re-verification required to reopen the gate. Write the report to the canonical handoff path (Report Handoff below).
-12. **Close integrity.** Final-state comparison against the snapshot, evidence locations, temporary-artifact cleanup, redaction confirmation.
+12. **Close integrity.** Final-state comparison against the snapshot, evidence locations, redaction confirmation, and scratch close-out: `scratch.sh done <run> --cite <report> --evidence-to <evidence dir>` releases build caches and clean checkouts, copies cited evidence out, and keeps anything else with a reason; put its `scratch released` / `kept` line in the report.
 
 ## Finding Model
 Each finding carries: **ID** (stable, e.g. `AUD-001`, unchanged across follow-ups) · **Kind** (defect / gap / risk / inconsistency / opportunity / positive control) · **Impact severity** (bands defined by the audit-type reference) · **Confidence** (confirmed / high / medium / low / unverified — reasoned-but-untested findings are reported at honest confidence, never smuggled in as confirmed) · **Relationship** (introduced / retained / exposed / n/a) · **Gate disposition** (block / conditional / advisory / accepted / provisional / not-assessed; `provisional` is used only under the applicable audit-type durability rule) · **Owner/acceptor** for accepted residuals.
@@ -132,6 +132,7 @@ The report is a Markdown file the initiating/implementing agent must be able to 
 ## Use With Other Skills
 - Use `agent-cli-tools` when an audit needs a CLI for an evidence task (search, structured-data parsing, repository reconnaissance, diffing, document extraction, security scanning, benchmarking, or language-specific validation), or when tool availability is uncertain. It owns task-to-tool selection, the manifest of install identities and tiers, availability checks, and prompted installation; this skill still owns evidence sufficiency, check authority, isolation, finding judgment, and the verdict.
 - Do not load its full catalog routinely. Route a concrete evidence need to it, confirm the selected command is present, and record unavailable tools under **Not performed** when installation is not authorized. Never let a convenience installer broaden the audit's mutation, network, credential, or production authority.
+- `scratch-lifecycle` owns where isolated checks put clones, build folders, and install targets, the lease and manifest, the free-space check, and the close-out release. This skill still owns what must be isolated and under what authority.
 - `remediate-audit` consumes this skill's canonical report; follow-up audits return here.
 - `maintain-audit-evidence` is the producer-side counterpart: it owns the live evidence ledger and the brief projected from it. It never audits, never issues a verdict, and never opens a gate — so its output is input to Core Loop step 5 and nothing more. Do not maintain, correct, or extend a ledger mid-audit; a defect in one is a finding like any other.
 
@@ -141,5 +142,5 @@ Before emitting the report, confirm:
 - Verified and believed are kept apart (confidence explicit; unrun checks are labeled residual risks).
 - Recommendations are executable as written, name the files to change together and the re-verification to run, and trace their own side effects (fixtures, generated surfaces, hard-coded versions the fix will break).
 - Strengths are credited with the same specificity as defects; the four validation-evidence lists are present.
-- The fix order is dependency-ordered; the gate disposition is explicit; the integrity close-out confirms the audit left the subject untouched except the report file itself (or discloses exactly what else changed and under what authority).
+- The fix order is dependency-ordered; the gate disposition is explicit; the integrity close-out confirms the audit left the subject untouched except the report file itself (or discloses exactly what else changed and under what authority), names the scratch root and its volume (calling out a system-temp fallback), and records the `scratch.sh done` outcome.
 - The report sits at the canonical handoff path with the recognition frontmatter, the embedded findings register, repo-relative hash-pinned citations, and every finding — not just blockers — carrying its evidence entrypoint.

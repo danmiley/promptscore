@@ -4,7 +4,7 @@ description: "Use for browser QA with Playwright: config/webServer baselines, lo
 license: MIT
 compatibility: Browser QA guidance assumes Node.js Playwright tooling in the target repo
 metadata:
-  version: "4"
+  version: "5"
   track: addon
   model-posture: any
   ported-from: codex-skills-dev/rust-playwright-qa-2026

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Scratch Lifecycle"
+  short_description: "Leased scratch under one root per volume, released at close-out, reaped only by rule"
+  default_prompt: "Use scratch-lifecycle for anything this task creates outside the working tree. Run scripts/polymath/scratch-lifecycle/scratch.sh leftovers <repo> first and finish your own old runs. Create the run with new <repo> --purpose <word> --expect-gb <estimate> (stop and ask if it exits 3), then create every clone, worktree, build dir, and log dir with mk <run> <build-cache|checkout|evidence> <name> and point CARGO_TARGET_DIR, --target-dir, coverage, and install prefixes at a build-cache path. Keep evidence out of build caches. Before reporting done, run done <run> (with --evidence-to <dir> when evidence must be kept) and end your report with its 'scratch released' or 'kept' line."

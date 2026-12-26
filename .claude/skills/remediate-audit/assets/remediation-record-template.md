@@ -49,6 +49,13 @@ scan and the reachable-history scan as separate rows — a purged worktree does
 not close a non-purged history. State the final gate status and that opening it
 is the owner's decision.>
 
+## Scratch
+
+<Scratch root and volume from `scratch.sh new` (flag a system-temp
+fallback); leftovers found at the start and what happened to them; the
+`scratch.sh done` line (released size, or kept and why) and where copied
+evidence lives.>
+
 ## Calibration
 
 <Per `references/calibration-record.md`: claim reproduction rate; withdrawn

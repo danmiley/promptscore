@@ -3,13 +3,13 @@
 Design-stage worksheet. Fill this in *before* implementing many commands; it is the source of the decisions that contract tests then enforce. Language-neutral.
 
 ## 1. Audience and positioning
-- Primary audiences (humans / agents / CI): 
+- Primary audiences (humans / agents / CI):
 - What ceremony does this CLI remove over calling the REST API directly?
 - Backend REST API and its durable resource nouns:
 
 ## 2. Command taxonomy
 - Shape: resource/action | verb-led | mixed
-- Resources (mirror the API graph): 
+- Resources (mirror the API graph):
 - Non-CRUD verbs (`run`, `doctor`, `completion`, `version`, `api`, ...):
 - Raw API escape hatch command:
 
@@ -26,7 +26,7 @@ Design-stage worksheet. Fill this in *before* implementing many commands; it is 
 - [ ] `--profile <name>` / `--config <path>`
 
 ## 4. Output contract
-- Default output mode: 
+- Default output mode:
 - Envelope shape (e.g. `{schema_version, data, warnings, page}` or `{ok, data, meta}`):
 - Streaming/long-running ops use JSON Lines? Discriminator field:
 - stdout = ____ ; stderr = ____ (diagnostics, progress, traces)
@@ -46,7 +46,7 @@ Design-stage worksheet. Fill this in *before* implementing many commands; it is 
 ## 7. Config and auth
 - Precedence: flags > env > profile/config file > defaults
 - Config file location/format; token file; env var(s):
-- `config paths` / `config show --origins` provided? 
+- `config paths` / `config show --origins` provided?
 - Auth: interactive login command + automation token path:
 
 ## 8. Capability manifest

@@ -112,4 +112,6 @@ change together and the re-verification to run per step.>
 <Explicit disposition (tag / merge / approve / hold / design disposition)
 with the exact re-verification required to reopen the gate. Confirmation the
 audit did not mutate user work (final state vs. preflight snapshot), evidence
-locations, temporary-artifact cleanup, and redaction notes.>
+locations, redaction notes, and scratch: root and volume (flag a system-temp
+fallback), the `scratch.sh done` line (released size, or kept and why), and
+where copied evidence lives.>

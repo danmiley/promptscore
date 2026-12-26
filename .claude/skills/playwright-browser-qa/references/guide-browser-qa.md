@@ -62,6 +62,7 @@ When suites grow:
 - Confirm at least one smoke test covers the highest-value route/workflow.
 - Confirm test diffs avoid known anti-patterns.
 - Confirm CI lane captures useful failure artifacts.
+- Confirm `test-results/` and `playwright-report/` are git-ignored and treated as regenerable; isolated runs outside the tree use a leased run from `scratch-lifecycle` and end with `scratch.sh done`.
 
 ## Source Materials
 This skill consolidates:
