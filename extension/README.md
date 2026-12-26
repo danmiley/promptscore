@@ -1,4 +1,4 @@
-# PromptScore — Chrome Side Panel Extension ✦
+# PromptScore — Chrome Side Panel Extension (`v0.2.0`) ✦
 
 An offline, privacy-first Chrome Side Panel extension that evaluates your AI prompts on a 300–850 credit score scale, provides interactive structural markup, and generates canonical Golden Prompts directly beside Claude, ChatGPT, and other AI chat interfaces.
 
@@ -23,7 +23,7 @@ Most AI prompts fail silently due to vague adjectives, missing finish lines, and
    - Transparent 8-characteristic rubric accordion.
 
 2. **📝 Interactive Prompt Markup**:
-   - Sentence-by-sentence parsing with `Preserve` (green) and `Refine` (amber) tags.
+   - Paragraph/block parsing with `Preserve` (green) and `Refine` (amber) tags.
    - Actionable inline suggestions to eliminate vague words and add pass/fail checks.
 
 3. **🏆 Canonical Golden Prompt**:
@@ -35,59 +35,62 @@ Most AI prompts fail silently due to vague adjectives, missing finish lines, and
 
 ## 🚀 Step-by-Step Installation Instructions
 
-> **No build steps, no Python, no Node.js, and no API keys required.** The extension is completely self-contained.
+> **No build steps, no Python, no Node.js, and no API keys required.** The extension is completely self-contained using native ES Modules.
 
 1. **Clone or Download the Repository**:
    ```bash
    git clone https://github.com/your-username/promptscore.git
    ```
-   *(Or download the ZIP archive from GitHub and extract it).*
 
 2. **Open Chrome Extensions**:
-   - Open Google Chrome.
-   - In the address bar, type `chrome://extensions` and press **Enter**.
+   - Open Google Chrome and navigate to `chrome://extensions`.
 
 3. **Turn On Developer Mode**:
-   - In the top-right corner of the page, toggle the **Developer mode** switch to **ON**.
+   - Toggle **Developer mode** ON in the top-right corner.
 
 4. **Load the Extension**:
-   - Click the **Load unpacked** button in the top-left corner.
-   - In the file dialog, navigate to and select this **`extension`** folder:
+   - Click **Load unpacked** and select the **`extension`** folder:
      ```
      /path/to/promptscore/extension
      ```
-   - Click **Select** / **Open**.
-   - The **PromptScore — Prompt Credit Score** extension card will now appear in your list.
 
-5. **Pin the Extension**:
-   - Click the puzzle piece icon (Extensions) in Chrome's top toolbar.
-   - Find **PromptScore** and click the pin icon 📌 so it stays accessible in your toolbar.
-
-6. **Open Your AI Chat & Start Scoring**:
-   - Go to [Claude](https://claude.ai) or [ChatGPT](https://chatgpt.com).
-   - Click the **PromptScore** icon in your Chrome toolbar (or press `Alt + S` on Windows/Linux, `Option + S` on Mac).
-   - The PromptScore Side Panel will dock on the right side of your window.
-   - As you type or select prompt text, your score and suggestions update live!
+5. **Pin & Launch**:
+   - Pin **PromptScore** in the Chrome toolbar, open [Claude](https://claude.ai) or [ChatGPT](https://chatgpt.com), and click the PromptScore icon to open the Side Panel.
 
 ---
 
-## 🛡 Privacy & Technical Architecture
+## 🧱 Modular Architecture (`v0.2.0`)
 
-- **Offline by Design**: All evaluation runs client-side via a deterministic pure-JavaScript rubric engine (`engine/grader.js`).
-- **Zero Remote Dependencies**: Zero API requests, zero third-party telemetry, zero external CDNs.
-- **Isolated Side Panel**: Runs under Chrome's isolated `chrome-extension://` origin, safe from webpage CSS conflicts and script sniffing.
-- **Minimal Permissions**: Scoped only to `"sidePanel"`, `"activeTab"`, and `"scripting"` on supported chat surfaces (`claude.ai`, `chatgpt.com`, `localhost`).
+`extension/` is organized into four strict layers with zero build dependencies:
+
+- `engine/`: Pure deterministic JS rubric grader (`grader.js`, `rubric_data.js`, `rubric.json`) with verified 100% parity to `src/promptscore/`.
+- `model/`: Pure view-model projection (`assessment-model.js`) with zero DOM or Chrome API dependencies.
+- `lib/ui-kit/`: Reusable, domain-agnostic Chrome Extension UX Kit (11 DOM-safe ES-module components + `--ext-*` dark/light CSS tokens). See [lib/ui-kit/README.md](lib/ui-kit/README.md).
+- `lib/bridge/` + `content_script.js`: Reusable MV3 Side Panel ↔ Active Tab bridge (`protocol.js`, `tab-bridge.js`) and structured page composer adapter.
+- `app/` + `sidepanel.html`: Thin PromptScore composition root (`sidepanel.js`, `sidepanel-view.js`, `promptscore.css`).
+
+For architectural diagrams, boundary invariants, and reuse guides, see [docs/EXTENSION_ARCHITECTURE.md](../docs/EXTENSION_ARCHITECTURE.md).
 
 ---
 
-## 🛠 For Developers: Recompiling the Rubric
+## 🛠 For Developers: Testing & Recompiling the Rubric
 
-If you modify the canonical rubric rules in `prompt-templates/rubric.toml`, recompile the extension's offline engine with:
+### Prerequisites (Developers Only — End Users Need None)
+- **Python 3.12 + [`uv`](https://docs.astral.sh/uv/)**: `uv sync`
+- **Node.js 20+ (verified on Node 26.15.0)**: `npm ci`
+- **Playwright Chromium**: `npx playwright install chromium`
+
+### Commands
 
 ```bash
-# Recompile TOML to extension JS/JSON
+# Recompile prompt-templates/rubric.toml -> extension/engine/rubric.{json,js}
 python3 scripts/export_rubric_json.py
 
-# Verify exact mathematical and golden prompt parity
-node tests/test_js_parity.js
+# Run all JavaScript parity, unit, and loaded-extension Chromium E2E checks
+npm run test:all
+
+# Or run individual lanes:
+npm run test:parity   # Python <-> JS exact parity (score, band, words, quality<1e-9, ideal, segments)
+npm run test:unit     # Model + TabBridge Node unit tests
+npm run test:e2e      # Self-contained Chromium MV3 extension & UI-kit E2E suite
 ```

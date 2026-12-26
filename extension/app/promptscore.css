@@ -1,0 +1,11 @@
+/* ==========================================================================
+   PromptScore App Brand Overrides (v0.2.0)
+   All structural layout and component primitives live in ../lib/ui-kit/styles/.
+   This file carries only PromptScore-specific accent overrides.
+   ========================================================================== */
+
+:root {
+  --ext-accent: #6366f1;
+  --ext-accent-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #d946ef 100%);
+  --ext-accent-glow: rgba(99, 102, 241, 0.35);
+}

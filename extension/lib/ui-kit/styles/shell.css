@@ -1,0 +1,61 @@
+/* ==========================================================================
+   Chrome Extension UI Kit — Side Panel Shell & Layout
+   Designed for Chrome MV3 Side Panel viewports (360px - 450px) and popups.
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-family: var(--ext-font-sans);
+  background: var(--ext-bg-primary);
+  color: var(--ext-text-primary);
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.ext-panel-mount {
+  height: 100%;
+  width: 100%;
+}
+
+.ext-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  min-height: 0;
+  background: var(--ext-bg-primary);
+  color: var(--ext-text-primary);
+  font-family: var(--ext-font-sans);
+  position: relative;
+}
+
+.ext-panel-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.ext-pane {
+  display: none;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ext-pane.is-active {
+  display: flex;
+}

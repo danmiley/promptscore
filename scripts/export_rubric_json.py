@@ -13,7 +13,9 @@ def export_rubric_json(toml_path: Path, json_path: Path, js_path: Path) -> None:
     json_path.parent.mkdir(parents=True, exist_ok=True)
     json_str = json.dumps(raw, indent=2)
     json_path.write_text(json_str, encoding="utf-8")
-    header = "// Auto-generated from rubric.toml - DO NOT EDIT"
+    header = (
+        "// Auto-generated from prompt-templates/rubric.toml - DO NOT EDIT MANUALLY"
+    )
     js_content = f"""{header}
 const RUBRIC_DATA = {json_str};
 

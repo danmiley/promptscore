@@ -1,0 +1,192 @@
+/* ==========================================================================
+   Chrome Extension UI Kit — Semantic Design Tokens
+   Dark theme is the default on :root.
+   Apply .ext-theme-light to <body> or .ext-panel for light mode.
+   Override --ext-* tokens on :root (and .ext-theme-light for light-specific
+   overrides) in a stylesheet loaded after tokens.css.
+   ========================================================================== */
+
+:root,
+.ext-theme-light .ext-theme-dark {
+  /* Surfaces */
+  --ext-bg-primary: #0d0f14;
+  --ext-bg-surface: #141721;
+  --ext-bg-surface-elevated: #1a1e2b;
+  --ext-bg-surface-card: #202536;
+  --ext-bg-surface-hover: #262c40;
+  --ext-bg-subtle: #0f121a;
+  --ext-bg-inset: #0c0e14;
+  --ext-bg-tabs: #11141c;
+  --ext-bg-code: #090b10;
+  --ext-bg-code-topbar: #11141d;
+  --ext-bg-hero: linear-gradient(180deg, #171c2b 0%, #131722 100%);
+  --ext-bg-quote: rgba(255, 255, 255, 0.03);
+  --ext-bg-toast: #1e2436;
+
+  /* Borders */
+  --ext-border-subtle: rgba(255, 255, 255, 0.08);
+  --ext-border-medium: rgba(255, 255, 255, 0.14);
+  --ext-border-bright: rgba(255, 255, 255, 0.25);
+
+  /* Text */
+  --ext-text-primary: #f0f3fa;
+  --ext-text-secondary: #9aa5be;
+  --ext-text-muted: #64708d;
+  --ext-text-inverse: #ffffff;
+  --ext-text-code: #e2e8f0;
+  --ext-text-accent: #818cf8;
+  --ext-text-accent-soft: #a5b4fc;
+  --ext-text-accent-strong: #c7d2fe;
+  --ext-text-desc: #94a3b8;
+
+  /* Brand / Accent */
+  --ext-accent: #6366f1;
+  --ext-accent-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #d946ef 100%);
+  --ext-accent-glow: rgba(99, 102, 241, 0.35);
+  --ext-accent-shadow: rgba(99, 102, 241, 0.4);
+  --ext-accent-shadow-hover: rgba(99, 102, 241, 0.5);
+  --ext-accent-bg-soft: linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(139, 92, 246, 0.08) 100%);
+  --ext-accent-border: rgba(99, 102, 241, 0.3);
+  --ext-accent-border-strong: rgba(99, 102, 241, 0.5);
+
+  /* Semantic Status Tones */
+  --ext-status-active: #10b981;
+  --ext-status-active-text: #34d399;
+  --ext-status-active-bg: rgba(16, 185, 129, 0.1);
+  --ext-status-active-bg-strong: rgba(16, 185, 129, 0.15);
+  --ext-status-active-bg-pill: rgba(16, 185, 129, 0.2);
+  --ext-status-active-border: rgba(16, 185, 129, 0.25);
+  --ext-status-active-border-strong: rgba(16, 185, 129, 0.3);
+
+  --ext-status-idle: #64708d;
+  --ext-status-idle-text: #9aa5be;
+  --ext-status-idle-bg: rgba(100, 112, 141, 0.14);
+  --ext-status-idle-border: rgba(100, 112, 141, 0.3);
+
+  --ext-status-warning: #f59e0b;
+  --ext-status-warning-text: #fbbf24;
+  --ext-status-warning-bg: rgba(245, 158, 11, 0.15);
+  --ext-status-warning-border: rgba(245, 158, 11, 0.3);
+
+  --ext-status-danger: #ef4444;
+  --ext-status-danger-text: #f87171;
+  --ext-status-danger-bg: rgba(239, 68, 68, 0.2);
+  --ext-status-danger-border: rgba(239, 68, 68, 0.3);
+
+  /* 4-Tier Score / Severity Palette */
+  --ext-tier-1: #ef4444;
+  --ext-tier-1-bg: rgba(239, 68, 68, 0.12);
+  --ext-tier-1-border: rgba(239, 68, 68, 0.3);
+
+  --ext-tier-2: #f59e0b;
+  --ext-tier-2-bg: rgba(245, 158, 11, 0.12);
+  --ext-tier-2-border: rgba(245, 158, 11, 0.3);
+
+  --ext-tier-3: #3b82f6;
+  --ext-tier-3-bg: rgba(59, 130, 246, 0.12);
+  --ext-tier-3-border: rgba(59, 130, 246, 0.3);
+
+  --ext-tier-4: #10b981;
+  --ext-tier-4-bg: rgba(16, 185, 129, 0.12);
+  --ext-tier-4-border: rgba(16, 185, 129, 0.3);
+
+  /* Gauge & Elevation */
+  --ext-gauge-track: rgba(255, 255, 255, 0.08);
+  --ext-shadow-toast: 0 8px 24px rgba(0, 0, 0, 0.4);
+
+  /* Typography */
+  --ext-font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --ext-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Radii */
+  --ext-radius-sm: 6px;
+  --ext-radius-md: 10px;
+  --ext-radius-lg: 16px;
+  --ext-radius-full: 9999px;
+}
+
+.ext-theme-light {
+  /* Surfaces */
+  --ext-bg-primary: #f4f6fb;
+  --ext-bg-surface: #ffffff;
+  --ext-bg-surface-elevated: #f8fafc;
+  --ext-bg-surface-card: #e9eef6;
+  --ext-bg-surface-hover: #e2e8f0;
+  --ext-bg-subtle: #f1f5f9;
+  --ext-bg-inset: #f8fafc;
+  --ext-bg-tabs: #f8fafc;
+  --ext-bg-code: #f8fafc;
+  --ext-bg-code-topbar: #eef2f7;
+  --ext-bg-hero: linear-gradient(180deg, #ffffff 0%, #f5f7fc 100%);
+  --ext-bg-quote: rgba(15, 23, 42, 0.035);
+  --ext-bg-toast: #0f172a;
+
+  /* Borders */
+  --ext-border-subtle: rgba(15, 23, 42, 0.08);
+  --ext-border-medium: rgba(15, 23, 42, 0.14);
+  --ext-border-bright: rgba(15, 23, 42, 0.24);
+
+  /* Text */
+  --ext-text-primary: #0f172a;
+  --ext-text-secondary: #475569;
+  --ext-text-muted: #64748b;
+  --ext-text-inverse: #ffffff;
+  --ext-text-code: #1e293b;
+  --ext-text-accent: #4f46e5;
+  --ext-text-accent-soft: #4338ca;
+  --ext-text-accent-strong: #3730a3;
+  --ext-text-desc: #475569;
+
+  /* Brand / Accent: inherited from :root unless overridden in host .ext-theme-light */
+  --ext-accent-glow: rgba(79, 70, 229, 0.25);
+  --ext-accent-shadow: rgba(79, 70, 229, 0.28);
+  --ext-accent-shadow-hover: rgba(79, 70, 229, 0.38);
+  --ext-accent-bg-soft: linear-gradient(135deg, rgba(79, 70, 229, 0.09) 0%, rgba(124, 58, 237, 0.06) 100%);
+  --ext-accent-border: rgba(79, 70, 229, 0.24);
+  --ext-accent-border-strong: rgba(79, 70, 229, 0.45);
+
+  /* Semantic Status Tones */
+  --ext-status-active: #059669;
+  --ext-status-active-text: #047857;
+  --ext-status-active-bg: rgba(5, 150, 105, 0.1);
+  --ext-status-active-bg-strong: rgba(5, 150, 105, 0.12);
+  --ext-status-active-bg-pill: rgba(5, 150, 105, 0.14);
+  --ext-status-active-border: rgba(5, 150, 105, 0.28);
+  --ext-status-active-border-strong: rgba(5, 150, 105, 0.35);
+
+  --ext-status-idle: #64748b;
+  --ext-status-idle-text: #475569;
+  --ext-status-idle-bg: rgba(100, 116, 139, 0.12);
+  --ext-status-idle-border: rgba(100, 116, 139, 0.28);
+
+  --ext-status-warning: #d97706;
+  --ext-status-warning-text: #b45309;
+  --ext-status-warning-bg: rgba(217, 119, 6, 0.12);
+  --ext-status-warning-border: rgba(217, 119, 6, 0.3);
+
+  --ext-status-danger: #dc2626;
+  --ext-status-danger-text: #b91c1c;
+  --ext-status-danger-bg: rgba(220, 38, 38, 0.12);
+  --ext-status-danger-border: rgba(220, 38, 38, 0.3);
+
+  /* 4-Tier Score / Severity Palette */
+  --ext-tier-1: #dc2626;
+  --ext-tier-1-bg: rgba(220, 38, 38, 0.1);
+  --ext-tier-1-border: rgba(220, 38, 38, 0.28);
+
+  --ext-tier-2: #d97706;
+  --ext-tier-2-bg: rgba(217, 119, 6, 0.12);
+  --ext-tier-2-border: rgba(217, 119, 6, 0.3);
+
+  --ext-tier-3: #2563eb;
+  --ext-tier-3-bg: rgba(37, 99, 235, 0.1);
+  --ext-tier-3-border: rgba(37, 99, 235, 0.28);
+
+  --ext-tier-4: #059669;
+  --ext-tier-4-bg: rgba(5, 150, 105, 0.1);
+  --ext-tier-4-border: rgba(5, 150, 105, 0.28);
+
+  /* Gauge & Elevation */
+  --ext-gauge-track: rgba(15, 23, 42, 0.1);
+  --ext-shadow-toast: 0 8px 24px rgba(15, 23, 42, 0.18);
+}

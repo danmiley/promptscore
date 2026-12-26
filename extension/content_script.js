@@ -1,7 +1,13 @@
 /**
- * PromptScore Content Script
- * Reads selected/draft prompt text and safely writes improved prompt back to composer.
- * Works across Claude.ai, ChatGPT, and generic chat surfaces.
+ * PromptScore Content Script (v0.2.0)
+ *
+ * MV3 page-side bridge structured into three focused internal responsibilities:
+ *   1. ComposerAdapter — positive eligibility check, discovery, reading, and safe replacement
+ *   2. SyncObserver    — debounces eligible composer/selection updates (including clearing)
+ *   3. MessageHandler  — handles GET_PROMPT and REPLACE_PROMPT requests from the Side Panel
+ *
+ * Kept as a classic self-contained IIFE because MV3 content scripts execute in isolated
+ * page worlds without static top-level ES module imports.
  */
 
 (() => {
@@ -10,189 +16,308 @@
   }
   window.__PROMPTSCORE_INJECTED__ = true;
 
-  // Listen for queries from the Side Panel
-  chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-    if (message.type === 'GET_PROMPT') {
-      const selected = window.getSelection() ? window.getSelection().toString().trim() : '';
-      if (selected && selected.length >= 3) {
-        sendResponse({ success: true, text: selected, source: 'selection' });
+  /** Must stay aligned with extension/lib/bridge/protocol.js */
+  const MSG_TYPES = Object.freeze({
+    GET_PROMPT: 'GET_PROMPT',
+    REPLACE_PROMPT: 'REPLACE_PROMPT',
+    PROMPT_CHANGED: 'PROMPT_CHANGED',
+  });
+
+  /**
+   * Recognized primary chat composer selectors (checked before generic fallback).
+   * Never matches `<input>` search/filter/form controls.
+   */
+  const PRIMARY_COMPOSER_SELECTORS = Object.freeze([
+    'div[contenteditable="true"].ProseMirror',
+    'div[contenteditable="true"][role="textbox"]',
+    'div.ProseMirror[contenteditable="true"]',
+    '#prompt-textarea',
+    'fieldset div[contenteditable="true"]',
+    'textarea[placeholder*="prompt" i]',
+    'textarea[placeholder*="message" i]',
+    'textarea[placeholder*="reply" i]',
+    'textarea[placeholder*="ask" i]',
+  ]);
+
+  const GENERIC_COMPOSER_SELECTOR = 'div[contenteditable="true"], textarea';
+  const SEARCH_HINT_RE = /\b(search|filter|find|query)\b/i;
+
+  const MIN_SELECTION_LENGTH = 3;
+  const SYNC_DEBOUNCE_MS = 200;
+  const INITIAL_PROBE_DELAY_MS = 300;
+
+  // ---------------------------------------------------------------------------
+  // 1. ComposerAdapter — strict positive composer eligibility, read, and write
+  // ---------------------------------------------------------------------------
+  const ComposerAdapter = {
+    isElementVisible(el) {
+      if (!el || !el.isConnected || el.hidden) {
+        return false;
+      }
+      try {
+        const style = window.getComputedStyle(el);
+        if (style.display === 'none' || style.visibility === 'hidden') {
+          return false;
+        }
+      } catch {
+        return false;
+      }
+      return true;
+    },
+
+    isSearchLike(el) {
+      const role = (el.getAttribute('role') || '').toLowerCase();
+      if (role === 'searchbox') return true;
+      if (el.closest && el.closest('[role="search"]')) return true;
+
+      const hints = [
+        el.getAttribute('type'),
+        el.getAttribute('name'),
+        el.getAttribute('id'),
+        el.getAttribute('placeholder'),
+        el.getAttribute('aria-label'),
+      ]
+        .filter(Boolean)
+        .join(' ');
+      return SEARCH_HINT_RE.test(hints);
+    },
+
+    /**
+     * Positive composer eligibility predicate shared across reading, observing, and writing.
+     * Refuses all `<input>` fields, disabled/read-only controls, hidden nodes, and search boxes.
+     */
+    isEligibleComposer(el) {
+      if (!el || !(el instanceof Element)) return false;
+      if (!this.isElementVisible(el)) return false;
+
+      const tag = el.tagName;
+      const isTextarea = tag === 'TEXTAREA';
+      const isContentEditable = Boolean(el.isContentEditable) && tag !== 'INPUT';
+      if (!isTextarea && !isContentEditable) {
+        return false;
+      }
+
+      if (el.disabled || el.readOnly) return false;
+      if (el.getAttribute('aria-disabled') === 'true') return false;
+      if (el.getAttribute('aria-readonly') === 'true') return false;
+      if (this.isSearchLike(el)) return false;
+
+      return true;
+    },
+
+    getSelectedText() {
+      const sel = window.getSelection();
+      const text = sel ? sel.toString().trim() : '';
+      return text.length >= MIN_SELECTION_LENGTH ? text : '';
+    },
+
+    /**
+     * Resolve the host page's chat composer, prioritizing recognized host composers
+     * over generic fields and failing closed when no eligible composer is present.
+     */
+    findComposer() {
+      // 1. Prefer recognized chat composer selectors over any unrelated focused field.
+      for (const selector of PRIMARY_COMPOSER_SELECTORS) {
+        const matches = document.querySelectorAll(selector);
+        for (const candidate of matches) {
+          if (this.isEligibleComposer(candidate)) {
+            return candidate;
+          }
+        }
+      }
+
+      // 2. If the active element itself is an eligible textarea/contenteditable composer, use it.
+      const active = document.activeElement;
+      if (this.isEligibleComposer(active)) {
+        return active;
+      }
+
+      // 3. Fallback to a single unambiguous eligible textarea or contenteditable on the page.
+      const genericMatches = [...document.querySelectorAll(GENERIC_COMPOSER_SELECTOR)].filter((el) =>
+        this.isEligibleComposer(el)
+      );
+      if (genericMatches.length === 1) {
+        return genericMatches[0];
+      }
+
+      return null;
+    },
+
+    readText(el) {
+      if (!el) return '';
+      if (el.tagName === 'TEXTAREA') {
+        return el.value.trim();
+      }
+      if (el.isContentEditable) {
+        const text = el.innerText || el.textContent || '';
+        return text.trim();
+      }
+      return '';
+    },
+
+    readCurrentPrompt() {
+      const composer = this.findComposer();
+      const hasComposer = Boolean(composer);
+
+      const selected = this.getSelectedText();
+      if (selected) {
+        return { success: true, hasComposer, text: selected, source: 'selection' };
+      }
+
+      if (!composer) {
+        return { success: false, hasComposer: false, text: '', source: 'none' };
+      }
+
+      const text = this.readText(composer);
+      return { success: true, hasComposer: true, text, source: 'composer' };
+    },
+
+    replaceText(newText) {
+      const el = this.findComposer();
+      if (!el || !this.isEligibleComposer(el)) {
+        return false;
+      }
+
+      el.focus();
+
+      if (el.tagName === 'TEXTAREA') {
+        el.value = newText;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
         return true;
       }
 
-      const composer = findComposerElement();
-      if (composer) {
-        const text = getElementText(composer);
-        sendResponse({ success: Boolean(text), text: text || '', source: 'composer' });
-      } else {
-        sendResponse({ success: false, text: '', source: 'none' });
-      }
-      return true;
-    }
-
-    if (message.type === 'REPLACE_PROMPT') {
-      const success = replaceComposerText(message.text);
-      sendResponse({ success });
-      return true;
-    }
-  });
-
-  function findComposerElement() {
-    // 1. Active element if input/textarea/contenteditable
-    const active = document.activeElement;
-    if (active && (active.tagName === 'TEXTAREA' || active.isContentEditable || active.tagName === 'INPUT')) {
-      return active;
-    }
-
-    // 2. Claude, ChatGPT, or standard chat selectors in priority order
-    const selectors = [
-      'div[contenteditable="true"].ProseMirror',
-      'div[contenteditable="true"][role="textbox"]',
-      'div.ProseMirror[contenteditable="true"]',
-      'div[contenteditable="true"]',
-      '#prompt-textarea',
-      'div[role="textbox"]',
-      'fieldset div[contenteditable="true"]',
-      'textarea[placeholder*="prompt" i]',
-      'textarea[placeholder*="message" i]',
-      'textarea[placeholder*="reply" i]',
-      'textarea',
-      'fieldset textarea'
-    ];
-
-    for (const sel of selectors) {
-      const el = document.querySelector(sel);
-      if (el) return el;
-    }
-    return null;
-  }
-
-  function getElementText(el) {
-    if (!el) return '';
-    if (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') {
-      return el.value.trim();
-    }
-    if (el.isContentEditable) {
-      // In ProseMirror/Claude, innerText captures paragraph newlines cleanly
-      const text = el.innerText || el.textContent || '';
-      return text.trim();
-    }
-    return '';
-  }
-
-  function replaceComposerText(newText) {
-    const el = findComposerElement();
-    if (!el) return false;
-
-    el.focus();
-
-    if (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') {
-      el.value = newText;
-      el.dispatchEvent(new Event('input', { bubbles: true }));
-      el.dispatchEvent(new Event('change', { bubbles: true }));
-      return true;
-    }
-
-    if (el.isContentEditable) {
-      let applied = false;
-      try {
-        // Select all existing content
-        const sel = window.getSelection();
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        if (sel) {
-          sel.removeAllRanges();
-          sel.addRange(range);
-        }
-
-        // Standard execCommand handled by ProseMirror / Draft.js / Lexical
-        applied = document.execCommand('insertText', false, newText);
-      } catch (e) {
-        applied = false;
-      }
-
-      // If execCommand failed or didn't update DOM, construct paragraph structure
-      if (!applied || getElementText(el) !== newText.trim()) {
+      if (el.isContentEditable) {
+        let applied = false;
         try {
-          el.innerHTML = '';
-          const lines = newText.split('\n');
-          for (const line of lines) {
-            const p = document.createElement('p');
-            p.textContent = line || '\u00A0';
-            el.appendChild(p);
+          const sel = window.getSelection();
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          if (sel) {
+            sel.removeAllRanges();
+            sel.addRange(range);
           }
-          applied = true;
-        } catch (e) {
-          el.innerText = newText;
-          applied = true;
+          applied = document.execCommand('insertText', false, newText);
+        } catch {
+          applied = false;
         }
+
+        if (!applied || this.readText(el) !== newText.trim()) {
+          try {
+            el.replaceChildren();
+            const lines = newText.split('\n');
+            for (const line of lines) {
+              const p = document.createElement('p');
+              p.textContent = line || '\u00A0';
+              el.appendChild(p);
+            }
+          } catch {
+            el.innerText = newText;
+          }
+        }
+
+        try {
+          el.dispatchEvent(
+            new InputEvent('input', {
+              bubbles: true,
+              cancelable: true,
+              inputType: 'insertText',
+              data: newText,
+            })
+          );
+        } catch {
+          // Synthetic InputEvent not supported in all environments; fallback below
+        }
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+        return true;
       }
 
-      // Dispatch synthetic input events to trigger React / ProseMirror state machine
+      return false;
+    },
+  };
+
+  // ---------------------------------------------------------------------------
+  // 2. SyncObserver — Debounced proactive updates to the Side Panel
+  // ---------------------------------------------------------------------------
+  const SyncObserver = (() => {
+    let timerId = null;
+
+    function emit(message) {
       try {
-        el.dispatchEvent(new InputEvent('input', { bubbles: true, cancelable: true, inputType: 'insertText', data: newText }));
-      } catch (e) {
-        // fallback
+        chrome.runtime.sendMessage(message, () => {
+          if (chrome.runtime.lastError) {
+            // Side panel may be closed; suppress unchecked runtime.lastError warning.
+          }
+        });
+      } catch {
+        // Extension context may be invalidated during reload.
       }
-      el.dispatchEvent(new Event('input', { bubbles: true }));
-      el.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    function scheduleSync(allowEmpty = false) {
+      clearTimeout(timerId);
+      timerId = setTimeout(() => {
+        const snapshot = ComposerAdapter.readCurrentPrompt();
+        if (snapshot.success && (snapshot.text.length > 0 || (allowEmpty && snapshot.hasComposer))) {
+          emit({
+            type: MSG_TYPES.PROMPT_CHANGED,
+            text: snapshot.text,
+            source: snapshot.source,
+            hasComposer: snapshot.hasComposer,
+          });
+        }
+      }, SYNC_DEBOUNCE_MS);
+    }
+
+    function start() {
+      document.addEventListener(
+        'input',
+        (event) => {
+          const target = event.target;
+          if (ComposerAdapter.isEligibleComposer(target)) {
+            const activeComposer = ComposerAdapter.findComposer();
+            if (activeComposer && activeComposer === target) {
+              scheduleSync(true);
+            }
+          }
+        },
+        true
+      );
+
+      document.addEventListener('selectionchange', () => {
+        if (ComposerAdapter.getSelectedText()) {
+          scheduleSync(false);
+        }
+      });
+
+      setTimeout(() => scheduleSync(false), INITIAL_PROBE_DELAY_MS);
+    }
+
+    return { start };
+  })();
+
+  // ---------------------------------------------------------------------------
+  // 3. MessageHandler — Request/response channel from Side Panel
+  // ---------------------------------------------------------------------------
+  chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+    if (!message || typeof message.type !== 'string') {
+      return false;
+    }
+
+    if (message.type === MSG_TYPES.GET_PROMPT) {
+      sendResponse(ComposerAdapter.readCurrentPrompt());
+      return true;
+    }
+
+    if (message.type === MSG_TYPES.REPLACE_PROMPT) {
+      const success = ComposerAdapter.replaceText(message.text || '');
+      sendResponse({ success });
       return true;
     }
 
     return false;
-  }
-
-  // --- Proactive sync with Side Panel on typing or selection ---
-  let inputTimer = null;
-  function notifyChange(source) {
-    clearTimeout(inputTimer);
-    inputTimer = setTimeout(() => {
-      const selected = window.getSelection() ? window.getSelection().toString().trim() : '';
-      if (selected && selected.length >= 3) {
-        trySendMessage({ type: 'PROMPT_CHANGED', text: selected, source: 'selection' });
-        return;
-      }
-
-      const composer = findComposerElement();
-      if (composer) {
-        const text = getElementText(composer);
-        if (text) {
-          trySendMessage({ type: 'PROMPT_CHANGED', text, source: 'composer' });
-        }
-      }
-    }, 200);
-  }
-
-  function trySendMessage(msg) {
-    try {
-      chrome.runtime.sendMessage(msg, () => {
-        // Suppress error if side panel is closed
-        if (chrome.runtime.lastError) {
-          /* noop */
-        }
-      });
-    } catch (e) {
-      /* extension context might be invalidated */
-    }
-  }
-
-  // Listen to typing in document
-  document.addEventListener('input', (e) => {
-    const el = e.target;
-    if (el && (el.isContentEditable || el.tagName === 'TEXTAREA' || el.tagName === 'INPUT')) {
-      notifyChange('composer');
-    }
-  }, true);
-
-  // Listen to selection changes
-  document.addEventListener('selectionchange', () => {
-    const sel = window.getSelection();
-    if (sel && sel.toString().trim().length >= 3) {
-      notifyChange('selection');
-    }
   });
 
-  // Initial probe on load
-  setTimeout(() => {
-    notifyChange('initial');
-  }, 300);
+  SyncObserver.start();
 })();
