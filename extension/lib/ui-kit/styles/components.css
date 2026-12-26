@@ -862,6 +862,7 @@
   word-break: break-word;
   max-height: 280px;
   overflow-y: auto;
+  user-select: text;
 }
 
 .ext-code-footer {
@@ -889,9 +890,16 @@
   transition: all 0.15s ease;
 }
 
-.ext-btn-primary:hover {
+.ext-btn-primary:hover:not(:disabled) {
   transform: translateY(-1px);
   box-shadow: 0 6px 18px var(--ext-accent-shadow-hover);
+}
+
+.ext-btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
 }
 
 .ext-btn-primary:focus-visible {
@@ -960,4 +968,24 @@
 .ext-toast.is-visible {
   transform: translateY(0);
   opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+   12. Scoped [hidden] Enforcement (AUD-004)
+   Ensures kit-owned hidden controls collapse cleanly even when component
+   rules assign display: flex / inline-flex, without affecting unrelated
+   host page elements.
+   -------------------------------------------------------------------------- */
+.ext-panel [hidden],
+.ext-header [hidden],
+.ext-source-input [hidden],
+.ext-tabs [hidden],
+.ext-score-card [hidden],
+.ext-card-section [hidden],
+.ext-accordion [hidden],
+.ext-segment-view [hidden],
+.ext-code-view [hidden],
+.ext-footer [hidden],
+.ext-toast[hidden] {
+  display: none !important;
 }

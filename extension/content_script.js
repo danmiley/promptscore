@@ -2,8 +2,8 @@
  * PromptScore Content Script (v0.2.0)
  *
  * MV3 page-side bridge structured into three focused internal responsibilities:
- *   1. ComposerAdapter — locates and reads/writes chat composer inputs (Claude ProseMirror, ChatGPT, generic)
- *   2. SyncObserver    — debounces page input/selection updates and emits PROMPT_CHANGED events
+ *   1. ComposerAdapter — positive eligibility check, discovery, reading, and safe replacement
+ *   2. SyncObserver    — debounces eligible composer/selection updates (including clearing)
  *   3. MessageHandler  — handles GET_PROMPT and REPLACE_PROMPT requests from the Side Panel
  *
  * Kept as a classic self-contained IIFE because MV3 content scripts execute in isolated
@@ -23,54 +23,129 @@
     PROMPT_CHANGED: 'PROMPT_CHANGED',
   });
 
-  const COMPOSER_SELECTORS = Object.freeze([
+  /**
+   * Recognized primary chat composer selectors (checked before generic fallback).
+   * Never matches `<input>` search/filter/form controls.
+   */
+  const PRIMARY_COMPOSER_SELECTORS = Object.freeze([
     'div[contenteditable="true"].ProseMirror',
     'div[contenteditable="true"][role="textbox"]',
     'div.ProseMirror[contenteditable="true"]',
-    'div[contenteditable="true"]',
     '#prompt-textarea',
-    'div[role="textbox"]',
     'fieldset div[contenteditable="true"]',
     'textarea[placeholder*="prompt" i]',
     'textarea[placeholder*="message" i]',
     'textarea[placeholder*="reply" i]',
-    'textarea',
-    'fieldset textarea',
+    'textarea[placeholder*="ask" i]',
   ]);
+
+  const GENERIC_COMPOSER_SELECTOR = 'div[contenteditable="true"], textarea';
+  const SEARCH_HINT_RE = /\b(search|filter|find|query)\b/i;
 
   const MIN_SELECTION_LENGTH = 3;
   const SYNC_DEBOUNCE_MS = 200;
   const INITIAL_PROBE_DELAY_MS = 300;
 
   // ---------------------------------------------------------------------------
-  // 1. ComposerAdapter — DOM discovery, reading, and framework-safe replacement
+  // 1. ComposerAdapter — strict positive composer eligibility, read, and write
   // ---------------------------------------------------------------------------
   const ComposerAdapter = {
+    isElementVisible(el) {
+      if (!el || !el.isConnected || el.hidden) {
+        return false;
+      }
+      try {
+        const style = window.getComputedStyle(el);
+        if (style.display === 'none' || style.visibility === 'hidden') {
+          return false;
+        }
+      } catch {
+        return false;
+      }
+      return true;
+    },
+
+    isSearchLike(el) {
+      const role = (el.getAttribute('role') || '').toLowerCase();
+      if (role === 'searchbox') return true;
+      if (el.closest && el.closest('[role="search"]')) return true;
+
+      const hints = [
+        el.getAttribute('type'),
+        el.getAttribute('name'),
+        el.getAttribute('id'),
+        el.getAttribute('placeholder'),
+        el.getAttribute('aria-label'),
+      ]
+        .filter(Boolean)
+        .join(' ');
+      return SEARCH_HINT_RE.test(hints);
+    },
+
+    /**
+     * Positive composer eligibility predicate shared across reading, observing, and writing.
+     * Refuses all `<input>` fields, disabled/read-only controls, hidden nodes, and search boxes.
+     */
+    isEligibleComposer(el) {
+      if (!el || !(el instanceof Element)) return false;
+      if (!this.isElementVisible(el)) return false;
+
+      const tag = el.tagName;
+      const isTextarea = tag === 'TEXTAREA';
+      const isContentEditable = Boolean(el.isContentEditable) && tag !== 'INPUT';
+      if (!isTextarea && !isContentEditable) {
+        return false;
+      }
+
+      if (el.disabled || el.readOnly) return false;
+      if (el.getAttribute('aria-disabled') === 'true') return false;
+      if (el.getAttribute('aria-readonly') === 'true') return false;
+      if (this.isSearchLike(el)) return false;
+
+      return true;
+    },
+
     getSelectedText() {
       const sel = window.getSelection();
       const text = sel ? sel.toString().trim() : '';
       return text.length >= MIN_SELECTION_LENGTH ? text : '';
     },
 
+    /**
+     * Resolve the host page's chat composer, prioritizing recognized host composers
+     * over generic fields and failing closed when no eligible composer is present.
+     */
     findComposer() {
+      // 1. Prefer recognized chat composer selectors over any unrelated focused field.
+      for (const selector of PRIMARY_COMPOSER_SELECTORS) {
+        const matches = document.querySelectorAll(selector);
+        for (const candidate of matches) {
+          if (this.isEligibleComposer(candidate)) {
+            return candidate;
+          }
+        }
+      }
+
+      // 2. If the active element itself is an eligible textarea/contenteditable composer, use it.
       const active = document.activeElement;
-      if (
-        active &&
-        (active.tagName === 'TEXTAREA' || active.isContentEditable || active.tagName === 'INPUT')
-      ) {
+      if (this.isEligibleComposer(active)) {
         return active;
       }
 
-      for (const selector of COMPOSER_SELECTORS) {
-        const el = document.querySelector(selector);
-        if (el) return el;
+      // 3. Fallback to a single unambiguous eligible textarea or contenteditable on the page.
+      const genericMatches = [...document.querySelectorAll(GENERIC_COMPOSER_SELECTOR)].filter((el) =>
+        this.isEligibleComposer(el)
+      );
+      if (genericMatches.length === 1) {
+        return genericMatches[0];
       }
+
       return null;
     },
 
     readText(el) {
       if (!el) return '';
-      if (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') {
+      if (el.tagName === 'TEXTAREA') {
         return el.value.trim();
       }
       if (el.isContentEditable) {
@@ -81,27 +156,31 @@
     },
 
     readCurrentPrompt() {
+      const composer = this.findComposer();
+      const hasComposer = Boolean(composer);
+
       const selected = this.getSelectedText();
       if (selected) {
-        return { success: true, text: selected, source: 'selection' };
+        return { success: true, hasComposer, text: selected, source: 'selection' };
       }
 
-      const composer = this.findComposer();
       if (!composer) {
-        return { success: false, text: '', source: 'none' };
+        return { success: false, hasComposer: false, text: '', source: 'none' };
       }
 
       const text = this.readText(composer);
-      return { success: Boolean(text), text: text || '', source: 'composer' };
+      return { success: true, hasComposer: true, text, source: 'composer' };
     },
 
     replaceText(newText) {
       const el = this.findComposer();
-      if (!el) return false;
+      if (!el || !this.isEligibleComposer(el)) {
+        return false;
+      }
 
       el.focus();
 
-      if (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') {
+      if (el.tagName === 'TEXTAREA') {
         el.value = newText;
         el.dispatchEvent(new Event('input', { bubbles: true }));
         el.dispatchEvent(new Event('change', { bubbles: true }));
@@ -176,15 +255,16 @@
       }
     }
 
-    function scheduleSync() {
+    function scheduleSync(allowEmpty = false) {
       clearTimeout(timerId);
       timerId = setTimeout(() => {
         const snapshot = ComposerAdapter.readCurrentPrompt();
-        if (snapshot.success && snapshot.text) {
+        if (snapshot.success && (snapshot.text.length > 0 || (allowEmpty && snapshot.hasComposer))) {
           emit({
             type: MSG_TYPES.PROMPT_CHANGED,
             text: snapshot.text,
             source: snapshot.source,
+            hasComposer: snapshot.hasComposer,
           });
         }
       }, SYNC_DEBOUNCE_MS);
@@ -195,11 +275,11 @@
         'input',
         (event) => {
           const target = event.target;
-          if (
-            target &&
-            (target.isContentEditable || target.tagName === 'TEXTAREA' || target.tagName === 'INPUT')
-          ) {
-            scheduleSync();
+          if (ComposerAdapter.isEligibleComposer(target)) {
+            const activeComposer = ComposerAdapter.findComposer();
+            if (activeComposer && activeComposer === target) {
+              scheduleSync(true);
+            }
           }
         },
         true
@@ -207,11 +287,11 @@
 
       document.addEventListener('selectionchange', () => {
         if (ComposerAdapter.getSelectedText()) {
-          scheduleSync();
+          scheduleSync(false);
         }
       });
 
-      setTimeout(scheduleSync, INITIAL_PROBE_DELAY_MS);
+      setTimeout(() => scheduleSync(false), INITIAL_PROBE_DELAY_MS);
     }
 
     return { start };

@@ -29,7 +29,8 @@ let tabBarUid = 0;
  * @returns {{
  *   el: HTMLElement,
  *   panesRoot: HTMLElement|null,
- *   setActiveTab: (tabId: string, options?: { silent?: boolean }) => void,
+ *   setActiveTab: (tabId: string, options?: { silent?: boolean, focusButton?: boolean, scrollToTop?: boolean }) => void,
+ *   navigateTo: (tabId: string) => void,
  *   getActiveTab: () => string|null,
  *   getPane: (tabId: string) => HTMLElement|null,
  *   getPaneContainer: (tabId: string) => HTMLElement|null,
@@ -90,11 +91,22 @@ export function createTabBar(container, props = {}) {
     }
   }
 
-  function activateTab(tabId, { silent = false, focusButton = false } = {}) {
+  function activateTab(tabId, { silent = false, focusButton = false, scrollToTop = false } = {}) {
     if (!buttonMap.has(tabId)) return;
-    const changed = state.activeTabId !== tabId;
+    const prevTabId = state.activeTabId;
+    const prevPane = prevTabId ? paneMap.get(prevTabId) : null;
+    const activeEl = typeof document !== 'undefined' ? document.activeElement : null;
+    const focusWasInsideHiddenPane =
+      Boolean(prevPane && activeEl && prevTabId !== tabId && prevPane.contains(activeEl));
+
+    const changed = prevTabId !== tabId;
     applyActiveState(tabId);
-    if (focusButton) {
+
+    if (scrollToTop && state.panesContainer) {
+      state.panesContainer.scrollTop = 0;
+    }
+
+    if (focusButton || focusWasInsideHiddenPane) {
       const btn = buttonMap.get(tabId);
       if (btn) btn.focus();
     }
@@ -219,6 +231,9 @@ export function createTabBar(container, props = {}) {
     panesRoot: state.panesContainer || null,
     setActiveTab(tabId, options = {}) {
       activateTab(tabId, options);
+    },
+    navigateTo(tabId) {
+      activateTab(tabId, { focusButton: true, scrollToTop: true });
     },
     getActiveTab() {
       return state.activeTabId;

@@ -1,12 +1,13 @@
 /* ==========================================================================
    Chrome Extension UI Kit — Semantic Design Tokens
-   Dark theme is the default (:root / .ext-theme-dark).
-   Apply .ext-theme-light to <body> or .ext-panel for light theme, or override
-   any --ext-* custom property in a host extension stylesheet.
+   Dark theme is the default on :root.
+   Apply .ext-theme-light to <body> or .ext-panel for light mode.
+   Override --ext-* tokens on :root (and .ext-theme-light for light-specific
+   overrides) in a stylesheet loaded after tokens.css.
    ========================================================================== */
 
 :root,
-.ext-theme-dark {
+.ext-theme-light .ext-theme-dark {
   /* Surfaces */
   --ext-bg-primary: #0d0f14;
   --ext-bg-surface: #141721;
@@ -136,9 +137,7 @@
   --ext-text-accent-strong: #3730a3;
   --ext-text-desc: #475569;
 
-  /* Brand / Accent */
-  --ext-accent: #4f46e5;
-  --ext-accent-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #c026d3 100%);
+  /* Brand / Accent: inherited from :root unless overridden in host .ext-theme-light */
   --ext-accent-glow: rgba(79, 70, 229, 0.25);
   --ext-accent-shadow: rgba(79, 70, 229, 0.28);
   --ext-accent-shadow-hover: rgba(79, 70, 229, 0.38);

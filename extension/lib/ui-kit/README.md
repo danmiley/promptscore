@@ -7,6 +7,7 @@ A zero-build, dependency-free Vanilla ES Module UI kit designed for Manifest V3 
 - **Zero domain coupling**: All labels, ranges, tiers, and actions are passed as plain data props.
 - **Safe DOM rendering**: All dynamic text is assigned with `textContent` and DOM nodes built via `dom.js` helpers.
 - **Zero build step**: Load stylesheets directly via `<link>` and import components natively with `<script type="module">`.
+- **Clean optional-control removal**: Scoped `[hidden]` rules collapse hidden kit controls to zero layout boxes and remove them from keyboard tab order without affecting unrelated host elements.
 
 ---
 
@@ -23,14 +24,18 @@ A zero-build, dependency-free Vanilla ES Module UI kit designed for Manifest V3 
 <link rel="stylesheet" href="app/theme.css">
 ```
 
-3. Mount a panel shell and import component factories from `lib/ui-kit/index.js`:
+> **Note on `shell.css`:** `styles/shell.css` applies a document-level box-sizing/margin reset and sets `body { height: 100vh; overflow: hidden; }` for dedicated side panels and popups. If you are embedding individual widgets inside an existing scrollable page or popup, omit `shell.css` and load only `tokens.css` and `components.css`.
+
+3. Mount a panel shell and import component factories from `lib/ui-kit/index.js` (omit `.ext-theme-dark` on `<body>`—dark mode is the default on `:root`):
 
 ```html
-<body class="ext-theme-dark">
+<body>
   <div class="ext-panel" id="app-root"></div>
   <script type="module" src="app/sidepanel.js"></script>
 </body>
 ```
+
+*(If your app renders `.ext-panel` inside an outer wrapper element like `<div id="app-root">`, add `class="ext-panel-mount"` to that wrapper so the panel fills 100% of viewport height and pins the footer cleanly to the bottom edge.)*
 
 ```js
 import {
@@ -85,9 +90,9 @@ toast.show('Ready');
 
 ## Theming & CSS Tokens
 
-Dark mode is the default (`:root` and `.ext-theme-dark`). To switch to the built-in light theme, toggle `.ext-theme-light` on `<body>` or `.ext-panel`.
+Dark mode is the default on `:root`. To switch to the built-in light theme, toggle `.ext-theme-light` on `<body>` or `.ext-panel`.
 
-To rebrand for your own extension, override `--ext-*` custom properties in a stylesheet loaded after `tokens.css`:
+Override `--ext-*` custom properties in a stylesheet loaded after `tokens.css`. Brand accent tokens (`--ext-accent`, `--ext-accent-gradient`) set on `:root` inherit cleanly across **both** dark and light themes; add a `.ext-theme-light` block when you want light-specific tier or accent values:
 
 ```css
 :root {
@@ -98,6 +103,12 @@ To rebrand for your own extension, override `--ext-*` custom properties in a sty
   --ext-tier-2: #f59e0b;
   --ext-tier-3: #3b82f6;
   --ext-tier-4: #10b981;
+}
+
+/* Optional light-theme-specific overrides */
+.ext-theme-light {
+  --ext-accent: #0284c7;
+  --ext-tier-4: #059669;
 }
 ```
 
@@ -111,23 +122,28 @@ Key token groups in `styles/tokens.css`:
 
 ---
 
-## Component API Summary
+## Component Lifecycle & API Summary
 
-Every component factory accepts `(container, props)` and returns a controller with `{ el, update(nextProps), destroy() }` (plus specialized methods where noted).
+All **11** component factories share the common lifecycle contract:
+- `{ el, destroy() }` — mounts into `container` and removes all owned nodes and event listeners on `destroy()`.
 
-| Export | Signature | Key Props | Extra Methods |
+They divide into two concrete interface groups:
+1. **Updatable widgets (10 factories)**: accept `(container, props)` and additionally expose `update(nextProps)`.
+2. **Imperative notification controller (`createToast`)**: accepts `(container, options?)` and exposes `show(message, durationMs = 2600)` and `hide()` (no `update()` method).
+
+| Export | Kind | Key Props / Options | Extra Methods |
 | :--- | :--- | :--- | :--- |
-| `createPanelHeader` | `(container, props)` | `iconText`, `title`, `subtitle`, `statusText`, `statusTone` (`'active'\|'idle'\|'warning'`) | — |
-| `createSourceInputBar` | `(container, props)` | `label`, `metricText`, `refreshLabel`, `refreshTitle`, `placeholder`, `value`, `rows`, `onInput`, `onRefresh` | `setValue`, `getValue`, `isFocused`, `setMetricText` |
-| `createTabBar` | `(container, props)` | `tabs: [{ id, badge, label, buttonId?, paneId? }]`, `activeTabId`, `panesContainer`, `onTabChange` | `panesRoot`, `setActiveTab`, `getActiveTab`, `getPane` |
-| `createScoreGaugeCard` | `(container, props)` | `value`, `min`, `max`, `rangeLabel`, `tierId` (`'tier-1'..'tier-4'`), `bandTitle`, `bandRange`, `summary`, `scaleSegments` | — |
-| `createDiagnosticList` | `(container, props)` | `icon`, `title`, `items: [{ kind: 'deficit'\|'credit', heading, detail, bullet? }]`, `emptyText` | — |
-| `createTipCardList` | `(container, props)` | `icon`, `title`, `items: [{ badge, title, detail }]`, `emptyText` | — |
-| `createDataTableAccordion` | `(container, props)` | `summary`, `columns`, `rows`, `open` | — |
-| `createAnnotatedSegmentList` | `(container, props)` | `leadBadge`, `leadSub`, `leadText`, `segments: [{ index, kind: 'keep'\|'gap', tagLabel, text, suggestionLabel?, suggestion }]`, `footerAction` | — |
-| `createCodePreviewBox` | `(container, props)` | `headerTag`, `headerPill`, `headerDescription`, `formatBadge`, `copyLabel`, `text`, `primaryAction`, `onCopy` | — |
-| `createToast` | `(container, options?)` | `id`, `testId` | `show(message, durationMs = 2600)`, `hide()` |
-| `createPanelFooter` | `(container, props)` | `text`, `statusTone` (`'active'\|'idle'`) | — |
+| `createPanelHeader` | Updatable widget | `iconText`, `title`, `subtitle`, `statusText`, `statusTone` (`'active'\|'idle'\|'warning'`) | `update` |
+| `createSourceInputBar` | Updatable widget | `label`, `metricText`, `refreshLabel`, `refreshTitle`, `placeholder`, `value`, `rows`, `onInput`, `onRefresh` | `update`, `setValue`, `getValue`, `isFocused`, `setMetricText` |
+| `createTabBar` | Updatable widget | `tabs: [{ id, badge, label, buttonId?, paneId? }]`, `activeTabId`, `panesContainer`, `onTabChange` | `update`, `panesRoot`, `setActiveTab`, `navigateTo`, `getActiveTab`, `getPane` |
+| `createScoreGaugeCard` | Updatable widget | `value`, `min`, `max`, `rangeLabel`, `tierId` (`'tier-1'..'tier-4'`), `bandTitle`, `bandRange`, `summary`, `scaleSegments` | `update` |
+| `createDiagnosticList` | Updatable widget | `icon`, `title`, `items: [{ kind: 'deficit'\|'credit', heading, detail, bullet? }]`, `emptyText` | `update` |
+| `createTipCardList` | Updatable widget | `icon`, `title`, `items: [{ badge, title, detail }]`, `emptyText` | `update` |
+| `createDataTableAccordion` | Updatable widget | `summary`, `columns`, `rows`, `open` | `update` |
+| `createAnnotatedSegmentList` | Updatable widget | `leadBadge`, `leadSub`, `leadText`, `segments: [{ index, kind: 'keep'\|'gap', tagLabel, text, suggestionLabel?, suggestion }]`, `footerAction` | `update` |
+| `createCodePreviewBox` | Updatable widget | `headerTag`, `headerPill`, `headerDescription`, `formatBadge`, `copyLabel`, `text`, `primaryAction: { icon?, label, note?, disabled?, onClick }`, `onCopy` | `update` |
+| `createPanelFooter` | Updatable widget | `text`, `statusTone` (`'active'\|'idle'`) | `update` |
+| `createToast` | Imperative notification | `id`, `testId` | `show(message, durationMs = 2600)`, `hide()` |
 
 ### DOM Helpers (`components/dom.js`)
 - `el(tag, attrs, ...children)`: Safe HTML element factory.

@@ -75,6 +75,13 @@ For architectural diagrams, boundary invariants, and reuse guides, see [docs/EXT
 
 ## 🛠 For Developers: Testing & Recompiling the Rubric
 
+### Prerequisites (Developers Only — End Users Need None)
+- **Python 3.12 + [`uv`](https://docs.astral.sh/uv/)**: `uv sync`
+- **Node.js 20+ (verified on Node 26.15.0)**: `npm ci`
+- **Playwright Chromium**: `npx playwright install chromium`
+
+### Commands
+
 ```bash
 # Recompile prompt-templates/rubric.toml -> extension/engine/rubric.{json,js}
 python3 scripts/export_rubric_json.py
@@ -83,7 +90,7 @@ python3 scripts/export_rubric_json.py
 npm run test:all
 
 # Or run individual lanes:
-npm run test:parity   # Python <-> JS exact parity
+npm run test:parity   # Python <-> JS exact parity (score, band, words, quality<1e-9, ideal, segments)
 npm run test:unit     # Model + TabBridge Node unit tests
-npm run test:e2e      # Self-contained Chromium MV3 extension E2E suite
+npm run test:e2e      # Self-contained Chromium MV3 extension & UI-kit E2E suite
 ```

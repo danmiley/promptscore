@@ -139,9 +139,14 @@ export function createSidepanelView(root, callbacks) {
     segments: [],
     footerAction: {
       label: 'View Recommended Golden Prompt →',
-      onClick: () => tabBar.setActiveTab('golden'),
+      onClick: () => tabBar.navigateTo('golden'),
     },
   });
+
+  let applyState = {
+    enabled: false,
+    note: 'Connect to an active chat tab with an editable composer to insert directly.',
+  };
 
   // --- Pane 3: Canonical Golden Prompt ---
   const goldenPane = tabBar.getPane('golden');
@@ -161,7 +166,8 @@ export function createSidepanelView(root, callbacks) {
     primaryAction: {
       icon: '⚡',
       label: 'Insert into Chat Composer',
-      note: 'Directly replaces your draft prompt in Claude / ChatGPT.',
+      note: applyState.note,
+      disabled: !applyState.enabled,
       onClick: callbacks.onApplyGolden,
     },
   });
@@ -196,6 +202,22 @@ export function createSidepanelView(root, callbacks) {
 
     setStatus(statusText, statusTone = 'active') {
       header.update({ statusText, statusTone });
+    },
+
+    setApplyState({ enabled, note }) {
+      applyState = {
+        enabled: Boolean(enabled),
+        note: note || 'Directly replaces your draft prompt in Claude / ChatGPT.',
+      };
+      goldenBox.update({
+        primaryAction: {
+          icon: '⚡',
+          label: 'Insert into Chat Composer',
+          note: applyState.note,
+          disabled: !applyState.enabled,
+          onClick: callbacks.onApplyGolden,
+        },
+      });
     },
 
     setPromptText(text) {

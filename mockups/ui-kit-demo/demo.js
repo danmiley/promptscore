@@ -317,7 +317,7 @@ const segmentList = createAnnotatedSegmentList(diffPane, {
   segmentPrefix: 'Hunk',
   footerAction: {
     label: 'Open Generated PR Summary →',
-    onClick: () => tabs.setActiveTab('summary')
+    onClick: () => tabs.navigateTo('summary')
   }
 });
 
@@ -329,11 +329,17 @@ const codeBox = createCodePreviewBox(summaryPane, {
   headerDescription: 'Summarizes current readiness score and actionable follow-ups for the PR thread.',
   formatBadge: 'GitHub Markdown',
   copyLabel: 'Copy Comment',
-  onCopy: (text) => {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).catch(() => {});
+  onCopy: async (text) => {
+    if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+      toast.show('⚠️ Clipboard unavailable — select and copy text manually.');
+      return;
     }
-    toast.show('📋 Review comment copied to clipboard');
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.show('📋 Review comment copied to clipboard');
+    } catch {
+      toast.show('⚠️ Copy failed — select the text above to copy manually.');
+    }
   },
   primaryAction: {
     icon: '⚡',

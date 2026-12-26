@@ -5,6 +5,7 @@ import { el, setText } from './dom.js';
  * @property {string} [icon=''] - Leading icon glyph inside the primary button.
  * @property {string} label - Primary button text.
  * @property {string} [note=''] - Optional muted helper note underneath the button.
+ * @property {boolean} [disabled=false] - Whether the primary button is disabled.
  * @property {(text: string) => void} [onClick] - Callback receiving the current preview text.
  *
  * @typedef {Object} CodePreviewBoxProps
@@ -116,7 +117,11 @@ export function createCodePreviewBox(container, props = {}) {
   }
 
   function handlePrimaryClick() {
-    if (state.primaryAction && typeof state.primaryAction.onClick === 'function') {
+    if (
+      state.primaryAction &&
+      !state.primaryAction.disabled &&
+      typeof state.primaryAction.onClick === 'function'
+    ) {
       state.primaryAction.onClick(state.text || '');
     }
   }
@@ -143,6 +148,7 @@ export function createCodePreviewBox(container, props = {}) {
 
     const hasPrimary = Boolean(state.primaryAction && state.primaryAction.label);
     footerEl.hidden = !hasPrimary;
+    primaryBtnEl.disabled = !hasPrimary || Boolean(state.primaryAction && state.primaryAction.disabled);
     if (hasPrimary) {
       setText(primaryIconEl, state.primaryAction.icon || '');
       primaryIconEl.hidden = !state.primaryAction.icon;

@@ -53,7 +53,9 @@ Key changes:
      ignored `dist/reports/` caught `#app-root` lacking `height: 100%`, causing
      the panel footer to detach from the viewport bottom. Added `.ext-panel-mount`
      in `lib/ui-kit/styles/shell.css` and `sidepanel.html`, re-ran E2E, and
-     confirmed pixel-accurate visual parity across all 3 artifact tabs.
+     confirmed footer alignment and layout parity across all 3 artifact tabs
+     (with an intentional `line-height: 1.4` readability increase on
+     `.ext-segment-lead-text` adding ~6 px to the Markup lead card).
 
 Validation:
 - `.venv/bin/pytest`: 25 passed; `.venv/bin/ruff check`: all checks passed;
@@ -269,3 +271,21 @@ Disciplined, `multi-part-unchecked.md` 337 Developing. `disciplined-task.md`
 was not rewritten. Residual risk: a backtick or the word pytest near a
 finish-line label still grants full credit for that row, and the ideal
 text stays generic when the source prompt is generic.
+
+## 2026-12-26 — Independent audit of dev extension reuse
+
+The [v0.2.0 audit](audits/2026-12-26-dev-extension-reuse-audit.md) recommends
+holding merge at `df3e8f3`. In an isolated clone, `npm run test:all`, pytest,
+Ruff and Pyright passed. Additional Chromium checks reproduced wrong-tab
+and wrong-field writes, sample text on an empty read, visible removed actions
+and ineffective brand overrides. The report includes reproduction steps and
+recheck criteria. No implementation changes were made.
+
+## 2026-12-26 — Audit remediation of dev extension v0.2.0 (`AUD-001`–`AUD-011`)
+
+Processed [2026-12-26-dev-extension-reuse-audit.md](audits/2026-12-26-dev-extension-reuse-audit.md)
+under the `remediate-audit` contract. Re-verified all 11 findings on pinned
+commit `df3e8f3` before editing, obtained owner authorization to resolve all 11
+findings while deferring optional `createPanelShell` extraction, and recorded
+per-finding dispositions, gate-reopen results, and calibration in
+[2026-12-26-dev-extension-reuse-remediation.md](audits/2026-12-26-dev-extension-reuse-remediation.md).
