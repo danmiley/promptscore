@@ -1,0 +1,15 @@
+{
+  "name": "promptscore-dev",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Developer test and verification scripts for the PromptScore Chrome extension (not shipped in extension/).",
+  "scripts": {
+    "test:parity": "node tests/test_js_parity.js",
+    "test:unit": "node --test tests/test_assessment_model.mjs tests/test_tab_bridge.mjs",
+    "test:e2e": "node tests/test_extension_e2e.mjs",
+    "test:all": "npm run test:parity && npm run test:unit && npm run test:e2e"
+  },
+  "devDependencies": {
+    "playwright": "^1.52.0"
+  }
+}

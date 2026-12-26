@@ -1,5 +1,81 @@
 # Engineering Log
 
+## 2026-12-26: Extension v0.2.0 modular architecture & reusable UX kit (`dev` branch)
+
+Refactored the Chrome MV3 extension on branch `dev` (bumped `extension/manifest.json`
+from `0.1.0` to `0.2.0`) into four strict, zero-build native ES-module layers
+without altering user-facing UX, capabilities, or Python-to-JS grader parity.
+
+Design blueprint: `docs/designs/v0.2.0-modular-architecture.md`.
+Architecture guide: `docs/EXTENSION_ARCHITECTURE.md`.
+
+Key changes:
+1. **Pure Domain View-Model (`extension/model/`)**:
+   - Extracted `extension/model/assessment-model.js` (`buildAssessmentViewModel`,
+     `classifyBandTier`, `classifySegment`, `formatWordCount`, `SCORE_TIERS`) with
+     zero DOM and zero `chrome.*` dependencies; preserved `extension/engine/`
+     unchanged as the Python parity oracle.
+   - Added Node built-in unit suite `tests/test_assessment_model.mjs` (15/15 pass).
+2. **Reusable Chrome Extension UX Kit (`extension/lib/ui-kit/`)**:
+   - Split monolithic `extension/sidepanel.css` into semantic `--ext-*` design
+     tokens (`styles/tokens.css`, dark default + `.ext-theme-light`), panel shell
+     layout (`styles/shell.css`), and scoped `.ext-*` primitive styles
+     (`styles/components.css`). Moved gauge stroke colors from JS hex literals to
+     CSS `.ext-tier-1`..`.ext-tier-4` classes.
+   - Built 11 domain-agnostic, DOM-safe (zero `innerHTML`) ES-module component
+     factories (`PanelHeader`, `SourceInputBar`, `TabBar`, `ScoreGaugeCard`,
+     `DiagnosticList`, `TipCardList`, `DataTableAccordion`,
+     `AnnotatedSegmentList`, `CodePreviewBox`, `Toast`, `PanelFooter`) plus
+     `components/dom.js`, barrel `index.js`, and reuse guide `lib/ui-kit/README.md`.
+   - Fixed overlapping toast dismissal timer race in `Toast`.
+   - Added standalone non-PromptScore showcase under `mockups/ui-kit-demo/`
+     ("PR Lens" auditor with dark/light theme toggle and score presets) to prove
+     zero domain or Chrome coupling; preserved `mockups/extension-ux/` untouched.
+3. **Reusable Chrome MV3 Host Bridge (`extension/lib/bridge/` + `content_script.js`)**:
+   - Extracted `lib/bridge/protocol.js` and `lib/bridge/tab-bridge.js` with
+     dependency-injected `chromeApi`/`windowTarget`, dynamic
+     `chrome.scripting.executeScript` fallback, live broadcast subscriptions, and
+     graceful local-mode degradation.
+   - Structured `extension/content_script.js` into `ComposerAdapter`,
+     `SyncObserver`, and `MessageHandler` while keeping MV3 classic IIFE format.
+   - Added Node unit suite `tests/test_tab_bridge.mjs` (16/16 pass).
+4. **Thin App Composition & Cleanup (`extension/app/`, `extension/sidepanel.html`)**:
+   - Created `extension/app/sidepanel-view.js`, `extension/app/sidepanel.js`, and
+     `extension/app/promptscore.css`; simplified `extension/sidepanel.html` to a
+     minimal module shell.
+   - Deleted obsolete monolithic `extension/sidepanel.js` and `extension/sidepanel.css`,
+     plus obsolete hardcoded-path browser scripts (`tests/test_extension_browser.js`,
+     `tests/test_extension_live_sync.js`), replacing them with a dev-only
+     `package.json` (`playwright` devDependency, not shipped in `extension/`) and
+     hermetic `tests/test_extension_e2e.mjs`.
+5. **Visual Parity Catch & Fix**:
+   - Side-by-side baseline (`v0.1.0`) vs. `v0.2.0` Chromium screenshots under
+     ignored `dist/reports/` caught `#app-root` lacking `height: 100%`, causing
+     the panel footer to detach from the viewport bottom. Added `.ext-panel-mount`
+     in `lib/ui-kit/styles/shell.css` and `sidepanel.html`, re-ran E2E, and
+     confirmed pixel-accurate visual parity across all 3 artifact tabs.
+
+Validation:
+- `.venv/bin/pytest`: 25 passed; `.venv/bin/ruff check`: all checks passed;
+  `.venv/bin/pyright --pythonpath .venv/bin/python`: 0 errors.
+- `npm run test:parity` (`node tests/test_js_parity.js`): 100% exact score,
+  band, word count, quality, and golden prompt parity across all 4 sample prompts.
+- `npm run test:unit` (`node --test tests/test_assessment_model.mjs tests/test_tab_bridge.mjs`):
+  31/31 passing across 11 suites.
+- `npm run test:e2e` (`node tests/test_extension_e2e.mjs`): passed in real
+  loaded-extension Chromium against hermetic ProseMirror chat server with zero
+  console/page errors; visual comparison against `v0.1.0` baseline verified.
+- Boundary checks: zero `chrome.`, `PromptScore`, `RUBRIC`, or `innerHTML`
+  matches in `extension/lib/ui-kit/` and `mockups/ui-kit-demo/`; zero DOM/Chrome
+  APIs in `extension/model/`; zero DOM rendering/domain imports in
+  `extension/lib/bridge/`.
+
+Residual risk:
+- `node --test` prints a `MODULE_TYPELESS_PACKAGE_JSON` reparsing notice when
+  importing `.js` ESM files under `extension/` because root `package.json` does
+  not set `"type": "module"` (intentional so CommonJS `tests/test_js_parity.js`
+  and UMD `extension/engine/*.js` keep working cleanly).
+
 ## 2026-12-25: Polymath skill stack update (0.45.0 to 0.50.2)
 
 Re-ran the installer on branch `chore/polymath-skills-0.50.2`, keeping the

@@ -1,0 +1,963 @@
+/* ==========================================================================
+   Chrome Extension UI Kit — Scoped Component Styles (.ext-*)
+   All visual properties are driven by --ext-* design tokens.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Panel Header
+   -------------------------------------------------------------------------- */
+.ext-header {
+  padding: 14px 16px;
+  background: var(--ext-bg-surface);
+  border-bottom: 1px solid var(--ext-border-medium);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.ext-header-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ext-header-icon {
+  width: 28px;
+  height: 28px;
+  background: var(--ext-accent-gradient);
+  border-radius: var(--ext-radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: var(--ext-text-inverse);
+  box-shadow: 0 0 10px var(--ext-accent-glow);
+  flex-shrink: 0;
+}
+
+.ext-header-titles {
+  min-width: 0;
+}
+
+.ext-header-title {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ext-text-primary);
+}
+
+.ext-header-subtitle {
+  font-size: 10.5px;
+  color: var(--ext-text-muted);
+}
+
+.ext-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: var(--ext-radius-full);
+  white-space: nowrap;
+  flex-shrink: 0;
+  color: var(--ext-status-active);
+  background: var(--ext-status-active-bg);
+  border: 1px solid var(--ext-status-active-border);
+}
+
+.ext-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ext-status-active);
+  box-shadow: 0 0 6px var(--ext-status-active);
+  flex-shrink: 0;
+}
+
+.ext-status-pill.is-idle {
+  color: var(--ext-status-idle-text);
+  background: var(--ext-status-idle-bg);
+  border-color: var(--ext-status-idle-border);
+}
+
+.ext-status-pill.is-idle .ext-status-dot {
+  background: var(--ext-status-idle);
+  box-shadow: none;
+}
+
+.ext-status-pill.is-warning {
+  color: var(--ext-status-warning-text);
+  background: var(--ext-status-warning-bg);
+  border-color: var(--ext-status-warning-border);
+}
+
+.ext-status-pill.is-warning .ext-status-dot {
+  background: var(--ext-status-warning);
+  box-shadow: 0 0 6px var(--ext-status-warning);
+}
+
+/* --------------------------------------------------------------------------
+   2. Source Input Bar & Preview Drawer
+   -------------------------------------------------------------------------- */
+.ext-source-input {
+  flex-shrink: 0;
+}
+
+.ext-source-bar {
+  padding: 8px 16px;
+  background: var(--ext-bg-subtle);
+  border-bottom: 1px solid var(--ext-border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ext-source-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  min-width: 0;
+}
+
+.ext-source-label {
+  color: var(--ext-text-muted);
+}
+
+.ext-source-metric {
+  font-family: var(--ext-font-mono);
+  color: var(--ext-text-secondary);
+  font-weight: 600;
+}
+
+.ext-source-refresh-btn {
+  background: transparent;
+  border: 1px solid var(--ext-border-subtle);
+  color: var(--ext-text-secondary);
+  font-family: var(--ext-font-sans);
+  font-size: 10.5px;
+  padding: 2px 7px;
+  border-radius: var(--ext-radius-sm);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+.ext-source-refresh-btn:hover {
+  color: var(--ext-text-primary);
+  border-color: var(--ext-border-medium);
+}
+
+.ext-source-refresh-btn:focus-visible {
+  outline: 2px solid var(--ext-accent);
+  outline-offset: 1px;
+}
+
+.ext-source-drawer {
+  padding: 8px 16px;
+  background: var(--ext-bg-inset);
+  border-bottom: 1px solid var(--ext-border-medium);
+}
+
+.ext-source-textarea {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: var(--ext-text-secondary);
+  font-family: var(--ext-font-sans);
+  font-size: 12px;
+  line-height: 1.5;
+  resize: vertical;
+  min-height: 48px;
+  outline: none;
+}
+
+.ext-source-textarea::placeholder {
+  color: var(--ext-text-muted);
+}
+
+.ext-source-textarea:focus {
+  color: var(--ext-text-primary);
+}
+
+/* --------------------------------------------------------------------------
+   3. Tab Bar
+   -------------------------------------------------------------------------- */
+.ext-tabs {
+  display: flex;
+  background: var(--ext-bg-tabs);
+  border-bottom: 1px solid var(--ext-border-subtle);
+  padding: 4px 10px 0;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.ext-tab {
+  flex: 1;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--ext-text-secondary);
+  font-family: var(--ext-font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 8px 4px 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.ext-tab:hover {
+  color: var(--ext-text-primary);
+}
+
+.ext-tab:focus-visible {
+  outline: 2px solid var(--ext-accent);
+  outline-offset: -2px;
+  border-radius: 4px 4px 0 0;
+}
+
+.ext-tab.is-active {
+  color: var(--ext-text-primary);
+  border-bottom-color: var(--ext-accent);
+}
+
+.ext-tab-badge {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ext-bg-surface-card);
+  color: var(--ext-text-secondary);
+  font-size: 9.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ext-tab.is-active .ext-tab-badge {
+  background: var(--ext-accent);
+  color: var(--ext-text-inverse);
+}
+
+/* --------------------------------------------------------------------------
+   4. Score Gauge Card
+   -------------------------------------------------------------------------- */
+.ext-score-card {
+  background: var(--ext-bg-hero);
+  border: 1px solid var(--ext-border-medium);
+  border-radius: var(--ext-radius-lg);
+  padding: 18px 14px 14px;
+  text-align: center;
+  position: relative;
+}
+
+.ext-gauge-container {
+  width: 170px;
+  height: 105px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.ext-score-gauge {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ext-gauge-track {
+  fill: none;
+  stroke: var(--ext-gauge-track);
+  stroke-width: 14;
+  stroke-linecap: round;
+}
+
+.ext-gauge-fill {
+  fill: none;
+  stroke: var(--ext-tier-1);
+  stroke-width: 14;
+  stroke-linecap: round;
+  stroke-dasharray: 236;
+  stroke-dashoffset: 236;
+  transition: stroke-dashoffset 0.8s cubic-bezier(0.16, 1, 0.3, 1), stroke 0.4s ease;
+}
+
+.ext-score-card.ext-tier-1 .ext-gauge-fill { stroke: var(--ext-tier-1); }
+.ext-score-card.ext-tier-2 .ext-gauge-fill { stroke: var(--ext-tier-2); }
+.ext-score-card.ext-tier-3 .ext-gauge-fill { stroke: var(--ext-tier-3); }
+.ext-score-card.ext-tier-4 .ext-gauge-fill { stroke: var(--ext-tier-4); }
+
+.ext-gauge-center {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ext-score-number {
+  font-family: var(--ext-font-mono);
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--ext-text-primary);
+}
+
+.ext-score-range {
+  font-size: 10px;
+  color: var(--ext-text-muted);
+  margin-top: 3px;
+}
+
+.ext-band-badge-wrapper {
+  margin-top: 10px;
+  display: flex;
+  justify-content: center;
+}
+
+.ext-band-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--ext-radius-full);
+}
+
+.ext-band-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.ext-band-badge.ext-tier-1 {
+  background: var(--ext-tier-1-bg);
+  color: var(--ext-tier-1);
+  border: 1px solid var(--ext-tier-1-border);
+}
+.ext-band-badge.ext-tier-1 .ext-band-dot { background: var(--ext-tier-1); }
+
+.ext-band-badge.ext-tier-2 {
+  background: var(--ext-tier-2-bg);
+  color: var(--ext-tier-2);
+  border: 1px solid var(--ext-tier-2-border);
+}
+.ext-band-badge.ext-tier-2 .ext-band-dot { background: var(--ext-tier-2); }
+
+.ext-band-badge.ext-tier-3 {
+  background: var(--ext-tier-3-bg);
+  color: var(--ext-tier-3);
+  border: 1px solid var(--ext-tier-3-border);
+}
+.ext-band-badge.ext-tier-3 .ext-band-dot { background: var(--ext-tier-3); }
+
+.ext-band-badge.ext-tier-4 {
+  background: var(--ext-tier-4-bg);
+  color: var(--ext-tier-4);
+  border: 1px solid var(--ext-tier-4-border);
+}
+.ext-band-badge.ext-tier-4 .ext-band-dot { background: var(--ext-tier-4); }
+
+.ext-band-summary {
+  font-size: 12px;
+  color: var(--ext-text-secondary);
+  line-height: 1.45;
+  margin: 10px 6px 14px;
+}
+
+.ext-scale-bar {
+  display: flex;
+  background: var(--ext-bg-subtle);
+  border-radius: var(--ext-radius-sm);
+  padding: 2px;
+  gap: 2px;
+  border: 1px solid var(--ext-border-subtle);
+}
+
+.ext-scale-segment {
+  flex: 1;
+  font-size: 9.5px;
+  font-weight: 600;
+  padding: 3px 2px;
+  border-radius: 3px;
+  color: var(--ext-text-muted);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.ext-scale-segment.is-active {
+  color: var(--ext-text-inverse);
+  font-weight: 700;
+}
+
+.ext-scale-segment.ext-tier-1.is-active { background: var(--ext-tier-1); }
+.ext-scale-segment.ext-tier-2.is-active { background: var(--ext-tier-2); }
+.ext-scale-segment.ext-tier-3.is-active { background: var(--ext-tier-3); }
+.ext-scale-segment.ext-tier-4.is-active { background: var(--ext-tier-4); }
+
+/* --------------------------------------------------------------------------
+   5. Card Sections & Diagnostic List
+   -------------------------------------------------------------------------- */
+.ext-card-section {
+  background: var(--ext-bg-surface);
+  border: 1px solid var(--ext-border-medium);
+  border-radius: var(--ext-radius-md);
+  padding: 14px;
+}
+
+.ext-section-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.ext-section-icon {
+  font-size: 13px;
+}
+
+.ext-section-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--ext-text-secondary);
+}
+
+.ext-diagnostic-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ext-diagnostic-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.ext-diagnostic-bullet {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 800;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.ext-diagnostic-item.is-deficit .ext-diagnostic-bullet {
+  background: var(--ext-status-danger-bg);
+  color: var(--ext-status-danger-text);
+}
+
+.ext-diagnostic-item.is-credit .ext-diagnostic-bullet {
+  background: var(--ext-status-active-bg-pill);
+  color: var(--ext-status-active-text);
+}
+
+.ext-diagnostic-content strong {
+  color: var(--ext-text-primary);
+  display: block;
+  font-size: 12px;
+}
+
+.ext-diagnostic-content p {
+  color: var(--ext-text-muted);
+  font-size: 11px;
+}
+
+.ext-empty-state {
+  font-size: 11.5px;
+  color: var(--ext-text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   6. Tip Card List
+   -------------------------------------------------------------------------- */
+.ext-tip-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ext-tip-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: var(--ext-bg-surface-elevated);
+  border: 1px solid var(--ext-border-subtle);
+  border-radius: var(--ext-radius-sm);
+  padding: 8px 10px;
+}
+
+.ext-tip-badge {
+  background: var(--ext-status-active-bg-strong);
+  color: var(--ext-status-active-text);
+  border: 1px solid var(--ext-status-active-border-strong);
+  font-family: var(--ext-font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 5px;
+  border-radius: 3px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.ext-tip-body strong {
+  font-size: 11.5px;
+  color: var(--ext-text-primary);
+  display: block;
+}
+
+.ext-tip-body p {
+  font-size: 11px;
+  color: var(--ext-text-muted);
+  line-height: 1.35;
+  margin-top: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   7. Data Table Accordion
+   -------------------------------------------------------------------------- */
+.ext-accordion {
+  background: var(--ext-bg-surface);
+  border: 1px solid var(--ext-border-medium);
+  border-radius: var(--ext-radius-md);
+  overflow: hidden;
+}
+
+.ext-accordion-summary {
+  padding: 10px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ext-text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+  user-select: none;
+}
+
+.ext-accordion-summary::-webkit-details-marker {
+  display: none;
+}
+
+.ext-accordion-summary:focus-visible {
+  outline: 2px solid var(--ext-accent);
+  outline-offset: -2px;
+}
+
+.ext-accordion-arrow {
+  transition: transform 0.2s ease;
+}
+
+.ext-accordion[open] .ext-accordion-arrow {
+  transform: rotate(180deg);
+}
+
+.ext-table-responsive {
+  overflow-x: auto;
+  border-top: 1px solid var(--ext-border-subtle);
+}
+
+.ext-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  text-align: left;
+}
+
+.ext-data-table th {
+  background: var(--ext-bg-subtle);
+  padding: 6px 10px;
+  color: var(--ext-text-muted);
+  font-weight: 600;
+}
+
+.ext-data-table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--ext-border-subtle);
+  color: var(--ext-text-secondary);
+}
+
+.ext-data-table tbody td:first-child {
+  font-weight: 700;
+  color: var(--ext-text-primary);
+}
+
+.ext-data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* --------------------------------------------------------------------------
+   8. Annotated Segment List
+   -------------------------------------------------------------------------- */
+.ext-segment-view {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ext-segment-lead {
+  background: var(--ext-bg-surface);
+  border: 1px solid var(--ext-border-medium);
+  border-radius: var(--ext-radius-md);
+  padding: 12px;
+}
+
+.ext-segment-lead-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.ext-segment-lead-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ext-text-accent);
+  text-transform: uppercase;
+}
+
+.ext-segment-lead-sub {
+  font-size: 10.5px;
+  color: var(--ext-text-muted);
+}
+
+.ext-segment-lead-text {
+  font-size: 11.5px;
+  color: var(--ext-text-secondary);
+  line-height: 1.4;
+}
+
+.ext-segment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ext-segment-card {
+  background: var(--ext-bg-surface);
+  border: 1px solid var(--ext-border-subtle);
+  border-radius: var(--ext-radius-md);
+  overflow: hidden;
+}
+
+.ext-segment-card.is-keep {
+  border-left: 3px solid var(--ext-status-active);
+}
+
+.ext-segment-card.is-gap {
+  border-left: 3px solid var(--ext-status-warning);
+}
+
+.ext-segment-header {
+  background: var(--ext-bg-surface-elevated);
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.5px;
+}
+
+.ext-segment-index {
+  font-weight: 700;
+  color: var(--ext-text-muted);
+}
+
+.ext-segment-tag {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: var(--ext-radius-full);
+}
+
+.ext-segment-tag.is-keep {
+  background: var(--ext-status-active-bg-strong);
+  color: var(--ext-status-active-text);
+}
+
+.ext-segment-tag.is-gap {
+  background: var(--ext-status-warning-bg);
+  color: var(--ext-status-warning-text);
+}
+
+.ext-segment-body {
+  padding: 10px 12px;
+}
+
+.ext-segment-quote {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ext-text-primary);
+  background: var(--ext-bg-quote);
+  padding: 6px 8px;
+  border-radius: var(--ext-radius-sm);
+  margin-bottom: 6px;
+}
+
+.ext-segment-rationale {
+  font-size: 11px;
+  color: var(--ext-text-muted);
+}
+
+.ext-segment-suggestion {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--ext-border-subtle);
+  font-size: 11.5px;
+  color: var(--ext-text-accent-soft);
+}
+
+.ext-segment-footer {
+  display: flex;
+  flex-direction: column;
+}
+
+.ext-btn-secondary {
+  width: 100%;
+  background: var(--ext-bg-surface-elevated);
+  border: 1px solid var(--ext-border-medium);
+  color: var(--ext-text-primary);
+  font-family: var(--ext-font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 9px 12px;
+  border-radius: var(--ext-radius-md);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ext-btn-secondary:hover {
+  background: var(--ext-bg-surface-hover);
+  border-color: var(--ext-accent);
+}
+
+.ext-btn-secondary:focus-visible {
+  outline: 2px solid var(--ext-accent);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   9. Code Preview Box & Primary CTA Footer
+   -------------------------------------------------------------------------- */
+.ext-code-view {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ext-code-header-card {
+  background: var(--ext-accent-bg-soft);
+  border: 1px solid var(--ext-accent-border);
+  border-radius: var(--ext-radius-md);
+  padding: 12px;
+}
+
+.ext-code-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ext-text-accent-strong);
+}
+
+.ext-code-header-pill {
+  background: var(--ext-status-active-bg-pill);
+  color: var(--ext-status-active-text);
+  border: 1px solid var(--ext-status-active-border-strong);
+  font-family: var(--ext-font-mono);
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: var(--ext-radius-full);
+  white-space: nowrap;
+}
+
+.ext-code-header-desc {
+  font-size: 11.5px;
+  color: var(--ext-text-desc);
+  line-height: 1.4;
+}
+
+.ext-code-box {
+  background: var(--ext-bg-code);
+  border: 1px solid var(--ext-border-medium);
+  border-radius: var(--ext-radius-md);
+  overflow: hidden;
+}
+
+.ext-code-topbar {
+  background: var(--ext-bg-code-topbar);
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--ext-border-subtle);
+}
+
+.ext-code-format-badge {
+  font-size: 10.5px;
+  font-family: var(--ext-font-mono);
+  color: var(--ext-text-muted);
+}
+
+.ext-code-copy-btn {
+  background: var(--ext-bg-surface-elevated);
+  border: 1px solid var(--ext-border-medium);
+  color: var(--ext-text-secondary);
+  font-family: var(--ext-font-sans);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 3px 7px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.15s ease;
+}
+
+.ext-code-copy-btn:hover {
+  color: var(--ext-text-primary);
+  border-color: var(--ext-accent);
+}
+
+.ext-code-copy-btn:focus-visible {
+  outline: 2px solid var(--ext-accent);
+  outline-offset: 1px;
+}
+
+.ext-code-pre {
+  padding: 12px 14px;
+  font-family: var(--ext-font-mono);
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--ext-text-code);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.ext-code-footer {
+  margin-top: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ext-btn-primary {
+  background: var(--ext-accent-gradient);
+  border: none;
+  color: var(--ext-text-inverse);
+  font-family: var(--ext-font-sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 10px 14px;
+  border-radius: var(--ext-radius-md);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: 0 4px 14px var(--ext-accent-shadow);
+  transition: all 0.15s ease;
+}
+
+.ext-btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px var(--ext-accent-shadow-hover);
+}
+
+.ext-btn-primary:focus-visible {
+  outline: 2px solid var(--ext-accent);
+  outline-offset: 2px;
+}
+
+.ext-code-action-note {
+  font-size: 10.5px;
+  color: var(--ext-text-muted);
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   10. Panel Footer
+   -------------------------------------------------------------------------- */
+.ext-footer {
+  padding: 8px 14px;
+  background: var(--ext-bg-subtle);
+  border-top: 1px solid var(--ext-border-subtle);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.ext-footer-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ext-status-active);
+  flex-shrink: 0;
+}
+
+.ext-footer-dot.is-idle {
+  background: var(--ext-status-idle);
+}
+
+.ext-footer-text {
+  font-size: 10px;
+  color: var(--ext-text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   11. Toast Notification
+   -------------------------------------------------------------------------- */
+.ext-toast {
+  position: fixed;
+  bottom: 20px;
+  right: 16px;
+  background: var(--ext-bg-toast);
+  border: 1px solid var(--ext-accent-border-strong);
+  color: var(--ext-text-inverse);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: var(--ext-radius-full);
+  box-shadow: var(--ext-shadow-toast);
+  transform: translateY(40px);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+  z-index: 200;
+}
+
+.ext-toast.is-visible {
+  transform: translateY(0);
+  opacity: 1;
+}
