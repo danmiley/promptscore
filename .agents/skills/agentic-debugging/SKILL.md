@@ -3,7 +3,7 @@ name: agentic-debugging
 description: "Use when a program misbehaves and the cause is not yet proven: bugs, regressions ('it used to work'), panics, crashes, hangs, deadlocks, flaky tests, 'works sometimes', heisenbugs, wrong output, or any request for 'debug mode'. Enforces a stop-gated verify-before-fix loop: hypotheses, targeted instrumentation, runtime evidence, then a minimal fix and mechanical probe cleanup. Rust-biased playbooks; language-neutral loop. Not for perf tuning (use rust-perf-assessment/rust-gpu-perf), test-harness design (rust-test-harness), or browser E2E authoring (playwright-browser-qa)."
 license: MIT
 metadata:
-  version: "1"
+  version: "2"
   track: addon
   model-posture: high-reasoning
 ---
@@ -48,7 +48,7 @@ Each stage is a stop-gate: do not advance without its exit evidence. At any mome
 6. **Localize.** Narrow to the implicated line/branch/state transition; bisect spatially or temporally when ambiguous. Loop 3–6 until exactly one hypothesis survives with positive evidence.
 7. **Fix.** Only now. Minimal change, explicitly tied to the confirmed hypothesis in the ledger. No opportunistic refactoring.
 8. **Verify.** Re-run the same lane that reproduced the fault; the party who reproduced confirms (human-driven lane: the user, before you declare victory). Run the surrounding regression lane where a harness exists.
-9. **Clean up.** Only after verification. Run `scripts/probe_cleanup.sh`, then the zero-residue check; show its passing output.
+9. **Clean up.** Only after verification. Run `scripts/probe_cleanup.sh`, then the zero-residue check; show its passing output. Bisect builds and parallel-hypothesis worktrees live in a leased run from `scratch-lifecycle`; finish with `scratch.sh done`.
 10. **Promote.** Graduate durable invariants to `debug_assert!`, a harness regression test, or an opt-in telemetry counter — then remove the ad-hoc probe. Record root cause and lesson in the target's engineering log / repo memory if present.
 
 ## Evidence-Hygiene Hard Rules

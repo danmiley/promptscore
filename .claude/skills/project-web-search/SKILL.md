@@ -4,7 +4,7 @@ description: "Use for repo-grounded external research with Brave Search: local-f
 license: MIT
 compatibility: Designed for Brave Search via MCP or API; degrade to local-only research when unavailable
 metadata:
-  version: "3"
+  version: "4"
   track: addon
   model-posture: any
   ported-from: codex-skills-dev/project-web-search-2026
@@ -26,13 +26,13 @@ Use this skill when the project needs current or external evidence that is not a
 - Parallel search sweeps that burn quota or create noisy results.
 
 ## Workflow
-1. Read repo context first: `AGENTS.md`, `README.md`, `docs/agent-start-here.md`, and the specific pipeline docs touched by the task.
+1. Read repo context first: `AGENTS.md` and the onboarding docs it names, then the specific pipeline docs touched by the task.
 2. Preflight the access lane this task will actually use before promising external research (see Runtime Capability Preflight). Skill presence, repo configuration, and a saved API key do not prove that the current agent — or a script it runs — can reach Brave.
 3. Decide whether external search is needed and whether the user made Brave mandatory or merely preferred. Search is appropriate for current, unstable, vendor-specific, or non-local facts; local docs stay authoritative for project workflow.
 4. If Brave is mandatory but unavailable, stop before research and report which lane failed, what the reader can no longer rely on, the tool surface inspected, and any non-secret configuration location that may need attention. Do not silently substitute another search provider.
 5. If Brave is preferred but unavailable, say so and use an allowed fallback only when the user and repo contract permit it. If all web access is unavailable, degrade to local-only research and label the limitation.
 6. Form a small query plan with 1-5 high-value queries. Prefer primary sources and exact terms from the repo.
-7. Use Brave serially when available. Do not parallelize Brave calls; wait about 1.5 seconds between calls and request small result counts.
+7. Use Brave serially when available. Do not parallelize Brave calls; keep about 1.5 seconds elapsed between calls and request small result counts. Time spent inspecting results counts toward the spacing; pause explicitly only when the next call would otherwise come sooner.
 8. Open and verify the target pages before relying on results. Use snippets only for discovery.
 9. Record meaningful research decisions in `docs/background-research.md`; record pipeline or policy changes in `docs/ENGINEERING_LOG.md`.
 
@@ -46,6 +46,7 @@ Brave access is two independent lanes, not one boolean. Preflight the lane the t
 | Key lane | scripts, pipelines, and any child process that reads the key from its environment | a non-interactive shell can see the key variable |
 
 - Inspect the active tool inventory for the actual Brave callable; do not infer availability from a skill, an MCP config file, a prior transcript, or another IDE lane.
+- Count deferred tools as part of the inventory: where the host lists tools by name only or offers a tool search, search it for Brave before concluding the callable is absent. If the host reports the Brave server as still connecting, wait a bounded time and check once more. A callable found this way still needs one live result before search counts as working.
 - Never let a working tool lane vouch for the key lane. An MCP server can hold its own copy of the key in its server configuration while every subprocess in the same session sees nothing.
 - Never let a stored key vouch for the tool lane either. A key on disk says nothing about whether this session exposes a callable.
 - If the task runs a script that reads the key, probe the key lane the way that script will: from a non-interactive shell, checking presence only. `references/brave-search-api.md` has the probe commands and the list of places a key can hide.
@@ -57,8 +58,9 @@ Brave access is two independent lanes, not one boolean. Preflight the lane the t
 ## Brave Search Rules
 - Use one Brave call at a time.
 - Prefer precise queries with operators such as `site:`, quoted phrases, inclusion/exclusion terms, and domain-specific terminology.
-- Start with small counts, usually 3-5 results. Broaden only when discovery is genuinely weak.
-- If rate-limited, stop immediately, wait 5-10 seconds, then retry one targeted query. If that fails, switch to standard web search or direct URLs and note the fallback.
+- Start with small counts, usually 3-5 results. Broaden only when discovery is genuinely weak. A connectivity check needs one result. If the connector returns several snippets per result, lower the count or the snippet budget where the schema allows it.
+- Read the callable's schema before choosing parameters; connector versions expose different tools and options. Use news search, a `freshness` filter, or an LLM-context tool only when the session exposes it and the question needs it. Extracted page content is still an excerpt: open the source when a claim depends on exact wording, dates, or exceptions.
+- If rate-limited, stop immediately, wait 5-10 seconds, then retry one targeted query. If that fails, the user's provider requirement decides (Workflow steps 4-5): if Brave is mandatory, stop and report the rate limit; if a fallback is permitted, use it and name the provider used.
 - Track search effort when research materially affects a change: calls attempted, calls succeeded, rate-limit behavior, and pages verified.
 
 ## Source Quality Ladder

@@ -6,8 +6,8 @@ Task-first decision guide. Find the row that matches what you actually need to d
 | I need to… | Default | Alternate (when) |
 |------------|---------|------------------|
 | Search file contents | `rg` | `git grep` (inside a Git repo, no extra deps); `rga` (search PDFs/Office/archives) |
-| Find a structural code pattern (not text) | `ast-grep` | `comby` (cross-language structural rewrite); `semgrep` (rule-based, security/lint) |
-| Rewrite code by structure across a repo | `comby` | `ast-grep` (tree-sitter pattern); `sd` (simple textual replace) |
+| Find a structural code pattern (not text) | `ast-grep` | `semgrep` (rule-based, security/lint); `comby` (deprecated in Homebrew) |
+| Rewrite code by structure across a repo | `ast-grep` (`--rewrite`) | `sd` (simple textual replace); `comby` (deprecated in Homebrew) |
 | Find files by name/type | `fd` | `git ls-files` (only tracked files) |
 | Build a symbol index | `universal-ctags` | `gtags` (GNU GLOBAL, large repos); `csearch`/`cindex` (indexed regex over huge monorepo) |
 | Near-instant regex over a huge repo | `csearch` (+`cindex`) | `gtags`; `zoekt` (server, many repos) |
@@ -20,15 +20,15 @@ Task-first decision guide. Find the row that matches what you actually need to d
 | Query/transform JSON | `jq` | `gron` (flatten to greppable lines, then `rg`); `dasel` (multi-format, one syntax) |
 | Query/transform YAML/TOML/XML | `yq` | `dasel` (mixed formats) |
 | Turn CLI output into JSON | `jc` | — |
-| Find/replace in a stream | `sd` | `sed` (when already scripted); `comby` (structural) |
-| Work with CSV/TSV records | `mlr` (Miller) | `xsv` (fast slice/stat/join); `sqlite-utils` (load + SQL) |
+| Find/replace in a stream | `sd` | `sed` (when already scripted); `ast-grep` (structural) |
+| Work with CSV/TSV records | `mlr` (Miller) | `qsv` (fast slice/stat/join; maintained `xsv` fork); `sqlite-utils` (load + SQL) |
 | Pick a column/field | `choose` | `cut`/`awk` (already in muscle memory) |
 
 ## Diffing & review (mostly human-facing)
 | I need to… | Default | Alternate (when) |
 |------------|---------|------------------|
 | Review a code diff (human) | `difftastic` | `delta` (syntax-highlight pager for git) |
-| Compare two images | `odiff` | `magick compare` (heat map); `perceptualdiff` (ignore invisible deltas); `dssim` (SSIM) |
+| Compare two images | `odiff` | `magick compare` (heat map); `dssim` (SSIM; ignores invisible deltas) |
 | Guard commits | `pre-commit` | language-native hooks |
 
 ## Documents & media
@@ -69,6 +69,9 @@ Task-first decision guide. Find the row that matches what you actually need to d
 | I need to… | Default | Alternate (when) |
 |------------|---------|------------------|
 | Check a Rust library release for public-API semver breaks | `cargo semver-checks --baseline-rev <pinned-revision>` | Repo-configured registry/local rustdoc baseline |
+| See every public-API change between two refs, intentional ones included | `cargo public-api diff <old-ref>..<new-ref>` (add `--deny changed --deny removed` to fail on it) | A committed snapshot test via the `public-api` crate |
+| Test every claimed feature combination | `cargo hack check --each-feature --no-dev-deps` | `--feature-powerset` (with `--depth`) when combinations interact |
+| Prove the declared MSRV builds | `cargo hack check --rust-version` (may download the `X.Y` toolchain) | A CI job on the `rust-version` toolchain |
 
 ## Packing a repo for a model
 | I need to… | Default | Alternate (when) |

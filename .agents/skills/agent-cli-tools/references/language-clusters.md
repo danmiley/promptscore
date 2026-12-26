@@ -16,10 +16,12 @@ Dominant stack here (sphero-game, blue-marble). Most tools are cargo subcommands
 | `rustfmt` | `rustup component add rustfmt` | cargo | Formatter; `cargo fmt --check` in CI. |
 | `cargo-nextest` | `cargo-nextest` | brew | Faster, clearer test runner than `cargo test`. |
 | `cargo-deny` | `cargo-deny` | brew | License / security-advisory / banned-crate / duplicate checks. |
-| `cargo-audit` | `cargo install cargo-audit` | cargo | RUSTSEC advisory scan of the lockfile. |
-| `cargo-machete` | `cargo install cargo-machete` | cargo | Find unused dependencies. |
-| `cargo-expand` | `cargo install cargo-expand` | cargo | Expand macros to see generated code. |
+| `cargo-audit` | `cargo-audit` | brew | RUSTSEC advisory scan of the lockfile. |
+| `cargo-machete` | `cargo install --locked cargo-machete` | cargo | Find unused dependencies. |
+| `cargo-expand` | `cargo-expand` | brew | Expand macros to see generated code. |
 | `cargo-semver-checks` | `cargo install cargo-semver-checks --locked` | cargo | Detect public-API semver violations against a release baseline. |
+| `cargo-public-api` | `cargo-public-api` | brew | List and diff a library's public API; review surface changes, including intentional ones. Needs a nightly toolchain installed (not active). |
+| `cargo-hack` | `cargo-hack` | brew | Feature matrix (`--each-feature`, `--feature-powerset`) and MSRV builds (`--rust-version`). |
 | `bacon` | `bacon` | brew | Background `check`/`clippy`/`test` runner on file change. |
 | `samply` | `samply` | brew | Sampling profiler (flamegraphs) for release binaries. |
 | `hyperfine` | `hyperfine` | brew | Benchmark CLI runs (shared Tier 2). |
@@ -82,16 +84,39 @@ none of these commands replaces repository-specific release policy.
    configured baseline). Prefer an explicit Git/local baseline over implicit
    crates.io lookup in an audit so the comparison is reproducible. Record the
    target and feature set; target-specific APIs may require multiple runs.
-4. **SBOM (conditional):** for compliance, provenance, or supply-chain scope,
+   To see every surface change, intentional ones included, add
+   `cargo public-api diff <old-ref>..<new-ref>` (or `diff <published
+   version>`). `diff` exits 0 whatever it finds; add `--deny changed --deny
+   removed` (or `--deny all`) to make it fail. `-s`, `-ss`, and `-sss`
+   progressively omit blanket, auto-trait, and auto-derived impls from a
+   listing. semver-checks judges compatibility; public-api shows the diff.
+   Use both: on a 2026-11-08 probe, `cargo-semver-checks` 0.51.0 missed a
+   tightened generic bound that `cargo public-api diff` showed as a changed
+   item.
+4. **Feature matrix and MSRV (conditional):** when the crate claims
+   feature combinations or a `rust-version`, run
+   `cargo hack check --each-feature --no-dev-deps` (or `--feature-powerset`,
+   with `--depth` when large) and `cargo hack check --rust-version`.
+   `--no-dev-deps` edits the real manifest while it runs and restores it
+   afterward; run it in a scratch clone during an audit. `--rust-version`
+   runs `rustup toolchain add <X.Y>`. That downloads the `X.Y` channel even
+   when `X.Y.0` is installed (about 1.2 GB for 1.88 on macOS), so confirm
+   first.
+5. **SBOM (conditional):** for compliance, provenance, or supply-chain scope,
    run Syft against the release filesystem/artifact and emit the owner-required
    SPDX or CycloneDX format into scratch evidence. Validate that the output
    parses and identify the exact subject hash. Do not commit or publish an SBOM
    unless repo policy or the requester authorizes that artifact.
 
-On macOS, Syft is `brew install syft`; Homebrew does not currently carry
-`cargo-semver-checks`, so use its upstream Cargo install command above after
-confirmation. Both tools may resolve or download external data/dependencies;
-the audit's network and artifact-retention authority still applies.
+On macOS, Syft, `cargo-public-api`, and `cargo-hack` are Homebrew formulae
+(`brew install syft cargo-public-api cargo-hack`). Homebrew does not
+currently carry `cargo-semver-checks`, so use its upstream Cargo install
+command above after confirmation. `cargo-public-api` also needs a recent
+nightly toolchain present (`rustup install nightly --profile minimal`); a
+pinned `cargo-public-api` version understands only a range of nightly
+rustdoc JSON formats, so a mismatch fails until one side moves. These tools
+may resolve or download external data, dependencies, or toolchains; the
+audit's network and artifact-retention authority still applies.
 
 ---
 
@@ -116,7 +141,7 @@ Second stack here (word-histories). The Astral tools (`uv`, `ruff`) are the mode
 ---
 
 ## Ruby
-Stated workflow language (thin in the source surveys, so this cluster is hand-curated). Tools install as gems; in a Bundler project prefer `bundle exec <tool>`.
+Stated workflow language (thin in the source surveys, so this cluster is hand-curated). Tools install as gems; in a Bundler project prefer `bundle exec <tool>`. Never `gem install` into the macOS system Ruby (`/usr/bin/gem`, Ruby 2.6): it needs `sudo` and is too old for current gems. Install Ruby with `brew install ruby` (keg-only: put its `bin` first on `PATH`) or `mise`, and `scripts/cli-audit.sh` refuses the system Ruby.
 
 | Tool | Install | Method | What it's for |
 |------|---------|--------|----------------|

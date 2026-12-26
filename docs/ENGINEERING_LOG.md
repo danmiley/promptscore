@@ -1,5 +1,41 @@
 # Engineering Log
 
+## 2026-12-25: Polymath skill stack update (0.45.0 to 0.50.2)
+
+Re-ran the installer on branch `chore/polymath-skills-0.50.2`, keeping the
+tool track, both IDE lanes, and every existing add-on. The dry run reported
+no retired files and no locally modified installer-owned files, so no
+`--reconcile` was needed.
+
+Added skills:
+- `maintain-audit-evidence` (add-on token `audit-evidence`): producer-side
+  claim ledger for work heading to a gate. Chosen because this repo already
+  carries `independent-audit` and `remediate-audit` and has parity and
+  privacy claims (offline, minimal permissions, Python/JS grader parity)
+  that a release review will need to check.
+- `scratch-lifecycle`: now a default add-on on every repo-scope install. It
+  appended the managed scratch block to `AGENTS.md`.
+
+Refreshed skills: `cli-package-design` 2 to 3, `playwright-browser-qa` 4 to 5,
+`independent-audit` 10 to 12, `remediate-audit` 7 to 9, `agent-cli-tools`
+4 to 6, `agentic-debugging` 1 to 2, `project-web-search` 3 to 4.
+
+Considered and left out: `playwright-interactive` (needs a persistent
+JavaScript REPL that Claude Code does not have), `product-site` (no site in
+this repo yet; add it when a store listing or privacy-policy page is
+planned), and the Rust-specific add-ons. The catalog has no skill for
+Chrome extension or Manifest V3 work itself.
+
+Provenance: the lockfile records source commit `0d3c7cd`, the head of the
+open source pull request that carries `agent-cli-tools` v6, not a commit on
+the source repo's main branch. Re-run the installer after that pull request
+merges to restamp the lockfile.
+
+Validation: installer readiness OK for both lanes, with warnings only for
+the new files not yet tracked by Git; memory audit zero failures;
+`git diff --check` clean. Project test suites were not re-run because no
+project code changed.
+
 ## 2026-10-05: Real-time tab sync & Claude ProseMirror bridge
 
 Hardened the active tab communication bridge for real-world AI chat pages

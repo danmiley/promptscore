@@ -32,7 +32,8 @@ caches — know which of your probes mutate before running them.
 3. **Classify every planned check** (taxonomy below). Know which probes
    mutate before you run them.
 4. **Isolate mutation.** Run mutating checks in a scratch clone, worktree, or
-   install target — never in the user's working tree.
+   install target — never in the user's working tree. Place it with
+   `scratch-lifecycle` (below) and record each path as it is created.
 5. **Get explicit authorization** for anything destructive, privileged,
    credentialed, load-generating, or production-touching. Security probes
    additionally require the authorization rules in
@@ -68,6 +69,17 @@ caches — know which of your probes mutate before running them.
   run every documented entrypoint from the installed location. Developer-
   machine state masks the most embarrassing blockers; file materialization
   alone proves nothing.
+- **Where scratch lives.** In a leased run dir from `scratch-lifecycle`:
+  `<volume>/scratch/<repo>/` on the subject repo's own volume, outside its
+  working tree (`$SCRATCH_ROOT` overrides; the system temp directory only as
+  a disclosed last resort, with that volume's free space). Point every build
+  folder at a `build-cache` path there:
+  `CARGO_TARGET_DIR`, `--target-dir`, coverage output, install prefixes. The
+  agent's own scratchpad is usually on the boot disk; repeated audit rounds
+  of a Rust repo built there filled it. Location does not weaken isolation —
+  a clean build folder on any volume is a clean environment. Check free space
+  before the first build and ask when it is under about twice the expected
+  size.
 - **Deterministic checks first.** Run the cheap mechanical gates (validators,
   linters, test suites, link checks) before spending judgment budget — they
   produce evidence and shrink the risk map.
@@ -129,6 +141,11 @@ restored: clean environment, all commands re-run, nothing carried on trust.
 At the end of the audit, in the report's integrity section:
 1. Compare the final subject state against the preflight snapshot; disclose
    any audit-caused mutation and its authority.
-2. Name where raw evidence (logs, captures, scratch targets) lives, and what
-   was cleaned up.
+2. **Close out scratch.** Run `scratch.sh done <run> --cite <report>
+   --evidence-to <evidence dir>`. It releases build caches and clean
+   checkouts without asking (they are regenerable), copies evidence (logs,
+   receipts, checksum files) out and verifies the copy, refuses if the report
+   cites a non-evidence path, and keeps any checkout with unpushed work or
+   any unrecorded path with a reason. Record the scratch root, its volume,
+   and the `scratch released` / `kept` line, plus where the evidence went.
 3. Confirm redaction: no secrets, tokens, PII, or private URLs in the report.

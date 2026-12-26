@@ -36,13 +36,19 @@ Examples:
 Notes:
   * Installs are grouped by method: brew, go, uv, gem, cargo. Each group asks
     before running. Nothing installs without confirmation.
+  * Homebrew formulae install one at a time after one confirmation, so a
+    disabled or broken formula fails alone; failures are listed at the end.
   * Manual vendor tools are reported with their official install page and are
     never installed by this script.
+  * Ruby gems are never installed into the macOS system Ruby (/usr/bin/gem):
+    it is old and needs sudo. Install Ruby with Homebrew or mise first.
   * Some formula names differ from the binary (delta -> git-delta,
-    difft -> difftastic, sg -> ast-grep). If a brew line errors,
-    `brew info <name>` is the arbiter.
-  * Presence is checked by name on PATH, not by identity — an unrelated binary
-    can shadow a name. Treat "ok" as "something by this name exists."
+    difft -> difftastic, tree-sitter -> tree-sitter-cli). If a brew line
+    errors, `brew info <name>` is the arbiter.
+  * Presence is checked by name on PATH. Tools with a known look-alike
+    (ctags, yq) are also checked by their --version output and reported as
+    "shadow" when the wrong binary answers. For every other tool, treat "ok"
+    as "something by this name exists."
 EOF
 }
 
@@ -90,24 +96,29 @@ fi
 printf '%sFilters:%s lang=%s tier=%s\n\n' "$DIM" "$RST" "$LANG_FILTER" "$TIER_FILTER"
 
 # ---- tool catalog ---------------------------------------------------------
-# Format: binary|installer_arg|method|tier|lang|category|description
+# Format: binary|installer_arg|method|tier|lang|category|description[|identity]
 # method: brew | go | uv | gem | cargo | manual | builtin
 # lang:   core | rust | python | ruby
+# identity (optional): text that `<binary> --version` must print. Set it only
+# where a different program commonly owns the name (BSD ctags in the Xcode
+# Command Line Tools, the Python yq). Descriptions must not contain | or an
+# apostrophe: the manifest is one single-quoted string.
+# Check formula names with `brew info --json=v2 <name>` before adding a line:
+# a disabled formula fails its install, a deprecated one stops getting fixes.
 TOOLS='
 rg|ripgrep|brew|1|core|Search & code intel|Fast recursive content search; respects .gitignore. The search workhorse.
 fd|fd|brew|1|core|Search & code intel|Fast, gitignore-aware find replacement.
-sg|ast-grep|brew|1|core|Search & code intel|Structural search/rewrite by syntax tree (tree-sitter).
+ast-grep|ast-grep|brew|1|core|Search & code intel|Structural search/rewrite by syntax tree (tree-sitter). The sg alias is deprecated.
 tree|tree|brew|1|core|Search & code intel|Directory overview; cheap repo orientation.
 jq|jq|brew|1|core|Structured data|Command-line JSON processor. Essential.
-yq|yq|brew|1|core|Structured data|YAML/TOML/XML processor (jq-like).
+yq|yq|brew|1|core|Structured data|YAML/TOML/XML processor (jq-like).|mikefarah
 sd|sd|brew|1|core|Structured data|Intuitive sed replacement for find/replace.
 gh|gh|brew|1|core|Repo ops|GitHub PRs/issues/checks/releases from the terminal.
 codex|https://developers.openai.com/codex/cli/|manual|2|core|Agentic AI|Agentic coding CLI; use codex exec for non-interactive repository tasks.
-comby|comby|brew|2|core|Search & code intel|Structural search-and-replace across many languages.
-ctags|universal-ctags|brew|2|core|Search & code intel|Universal Ctags symbol/tag index.
+ctags|universal-ctags|brew|2|core|Search & code intel|Universal Ctags symbol/tag index.|Universal Ctags
 tokei|tokei|brew|2|core|Search & code intel|Fast LOC / language composition.
 scc|scc|brew|2|core|Search & code intel|LOC + complexity + COCOMO estimate.
-tree-sitter|tree-sitter|brew|2|core|Search & code intel|Parse source into ASTs.
+tree-sitter|tree-sitter-cli|brew|2|core|Search & code intel|Parse source into ASTs.
 gron|gron|brew|2|core|Structured data|Flatten JSON to greppable path=value lines.
 jc|jc|brew|2|core|Structured data|Convert CLI output (ls/ps/df) into JSON.
 rga|ripgrep-all|brew|2|core|Search & code intel|ripgrep over PDFs/Office/archives.
@@ -127,7 +138,7 @@ difft|difftastic|brew|2|core|Diff & review|Structural (AST) diff (human-facing).
 delta|git-delta|brew|2|core|Diff & review|Syntax-highlight git pager (human-facing).
 magick|imagemagick|brew|3|core|Image|Image convert + compare (visual diff/heat map).
 odiff|odiff|brew|3|core|Image|Very fast pixel image diff with metadata.
-perceptualdiff|perceptualdiff|brew|3|core|Image|Perceptual image diff.
+dssim|dssim|brew|3|core|Image|Structural-similarity (SSIM) image diff.
 exiftool|exiftool|brew|3|core|Image|Inspect image/doc metadata.
 ffprobe|ffmpeg|brew|3|core|Image|Inspect/sample video/audio.
 pdftotext|poppler|brew|3|core|Documents|Extract text from PDFs.
@@ -139,7 +150,7 @@ semgrep|semgrep|brew|3|core|Security|Rule-based static analysis, many languages.
 osv-scanner|osv-scanner|brew|3|core|Security|Dependency vulnerability scanning.
 syft|syft|brew|3|core|Security|Generate SPDX/CycloneDX SBOMs from filesystems and artifacts.
 mlr|miller|brew|3|core|Tabular data|awk/sed/cut/jq for CSV/TSV/JSON records.
-xsv|xsv|brew|3|core|Tabular data|Fast CSV slice/stat/join/sample.
+qsv|qsv|brew|3|core|Tabular data|Fast CSV slice/stat/join/sample (maintained xsv fork).
 sqlite-utils|sqlite-utils|brew|3|core|Tabular data|Build local SQLite indexes from JSON/CSV.
 dot|graphviz|brew|3|core|Diagrams|Render dependency/call graphs.
 mmdc|mermaid-cli|brew|3|core|Diagrams|Render Mermaid diagrams from text.
@@ -148,10 +159,12 @@ files-to-prompt|files-to-prompt|uv|2|core|LLM context|Concatenate files into one
 csearch|github.com/google/codesearch/cmd/csearch|go|3|core|Search & code intel|Trigram-indexed regex search (run cindex first).
 cargo-nextest|cargo-nextest|brew|2|rust|Rust|Faster, clearer Rust test runner.
 cargo-deny|cargo-deny|brew|2|rust|Rust|License/advisory/banned-crate checks.
-cargo-audit|cargo-audit|cargo|2|rust|Rust|RUSTSEC advisory scan of the lockfile.
+cargo-audit|cargo-audit|brew|2|rust|Rust|RUSTSEC advisory scan of the lockfile.
 cargo-machete|cargo-machete|cargo|3|rust|Rust|Find unused dependencies.
-cargo-expand|cargo-expand|cargo|3|rust|Rust|Expand macros to generated code.
+cargo-expand|cargo-expand|brew|3|rust|Rust|Expand macros to generated code.
 cargo-semver-checks|cargo-semver-checks|cargo|3|rust|Rust|Check public-API semver compatibility against a release baseline.
+cargo-public-api|cargo-public-api|brew|3|rust|Rust|List and diff a library public API (needs a nightly toolchain installed).
+cargo-hack|cargo-hack|brew|3|rust|Rust|Feature-matrix and MSRV runs of cargo commands.
 bacon|bacon|brew|2|rust|Rust|Background check/clippy/test on change.
 samply|samply|brew|3|rust|Rust|Sampling profiler / flamegraphs.
 ruff|ruff|brew|1|python|Python|Very fast Python linter + formatter.
@@ -175,9 +188,9 @@ srb|sorbet|gem|3|ruby|Ruby|Gradual static type checker (Stripe).
 # ---- audit loop -----------------------------------------------------------
 # here-string keeps the loop in THIS shell so accumulators survive.
 missing_brew=""; missing_go=""; missing_uv=""; missing_gem=""; missing_cargo=""; missing_manual=""
-installed_count=0; missing_count=0; current_cat=""
+installed_count=0; missing_count=0; shadow_count=0; current_cat=""
 
-while IFS='|' read -r bin pkg method tier lang catg desc; do
+while IFS='|' read -r bin pkg method tier lang catg desc identity; do
   [ -z "${bin// /}" ] && continue
   [ "$LANG_FILTER" != "all" ] && [ "$lang" != "$LANG_FILTER" ] && continue
   [ "$TIER_FILTER" != "all" ] && [ "$tier" != "$TIER_FILTER" ] && continue
@@ -187,19 +200,39 @@ while IFS='|' read -r bin pkg method tier lang catg desc; do
     current_cat="$catg"
   fi
 
+  status="miss"
   if command -v "$bin" >/dev/null 2>&1; then
+    status="ok"
+    if [ -n "$identity" ]; then
+      # Capture first, then match: piping into grep -q under pipefail can
+      # report a false mismatch when the producer dies of SIGPIPE.
+      vout="$("$bin" --version </dev/null 2>&1)"
+      case "$vout" in
+        *"$identity"*) : ;;
+        *) status="shadow" ;;
+      esac
+    fi
+  fi
+
+  if [ "$status" = "ok" ]; then
     installed_count=$((installed_count + 1))
     detail="$desc"
     if [ "$SHOW_VERSIONS" -eq 1 ]; then
-      v="$("$bin" --version 2>/dev/null | head -n1 | cut -c1-44)"
+      v="$("$bin" --version </dev/null 2>/dev/null | head -n1 | cut -c1-44)"
       [ -n "$v" ] && detail="$v"
     fi
     printf '  %sT%s %s%-16s%s %sok %s   %s%s%s\n' \
       "$DIM" "$tier" "$BOLD" "$bin" "$RST" "$GRN" "$RST" "$DIM" "$detail" "$RST"
   else
     missing_count=$((missing_count + 1))
-    printf '  %sT%s %s%-16s %smiss%s  %s%s%s\n' \
-      "$DIM" "$tier" "$RST" "$bin" "$RED" "$RST" "$DIM" "$desc" "$RST"
+    if [ "$status" = "shadow" ]; then
+      shadow_count=$((shadow_count + 1))
+      printf '  %sT%s %s%-16s %sshadow%s %s%s is not %s; install it and put it first on PATH%s\n' \
+        "$DIM" "$tier" "$RST" "$bin" "$YLW" "$RST" "$DIM" "$(command -v "$bin")" "$identity" "$RST"
+    else
+      printf '  %sT%s %s%-16s %smiss%s  %s%s%s\n' \
+        "$DIM" "$tier" "$RST" "$bin" "$RED" "$RST" "$DIM" "$desc" "$RST"
+    fi
     case "$method" in
       brew)  missing_brew="$missing_brew $pkg" ;;
       go)    missing_go="$missing_go $pkg" ;;
@@ -213,8 +246,10 @@ done <<< "$TOOLS"
 
 # ---- summary --------------------------------------------------------------
 printf '\n%s------------------------------------------------------------------%s\n' "$DIM" "$RST"
-printf '%sInstalled:%s %d    %sMissing:%s %d\n\n' \
+printf '%sInstalled:%s %d    %sMissing:%s %d' \
   "$GRN" "$RST" "$installed_count" "$RED" "$RST" "$missing_count"
+[ "$shadow_count" -gt 0 ] && printf ' (%d shadowed by a different program)' "$shadow_count"
+printf '\n\n'
 
 missing_brew="${missing_brew# }"; missing_go="${missing_go# }"
 missing_uv="${missing_uv# }"; missing_gem="${missing_gem# }"
@@ -229,14 +264,14 @@ print_group() { # label, payload, per-line-template
     go)    for p in $2; do printf '  go install %s@latest\n' "$p"; done; printf '\n' ;;
     uv)    for p in $2; do printf '  uv tool install %s\n' "$p"; done; printf '\n' ;;
     gem)   for p in $2; do printf '  gem install %s\n' "$p"; done; printf '\n' ;;
-    cargo) for p in $2; do printf '  cargo install %s\n' "$p"; done; printf '\n' ;;
+    cargo) for p in $2; do printf '  cargo install --locked %s\n' "$p"; done; printf '\n' ;;
   esac
 }
 
 print_group "Missing Homebrew tools:" "$missing_brew" brew
 print_group "Missing Go tools (needs: brew install go):" "$missing_go" go
 print_group "Missing Python tools (needs: brew install uv):" "$missing_uv" uv
-print_group "Missing Ruby gems (needs ruby + gem):" "$missing_gem" gem
+print_group "Missing Ruby gems (needs a Homebrew or mise Ruby, not /usr/bin/gem):" "$missing_gem" gem
 print_group "Missing Rust tools (needs cargo; prefer brew where available):" "$missing_cargo" cargo
 if [ -n "$missing_manual" ]; then
   printf '%sManual vendor installs (not run by this script):%s\n' "$BOLD" "$RST"
@@ -258,9 +293,23 @@ if [ "$DO_INSTALL" -eq 1 ]; then
     case "$reply" in y|Y|yes|YES) eval "$2" ;; *) printf 'Skipped.\n' ;; esac
   }
 
+  # One formula per brew call: a single disabled or failing formula in a
+  # batched `brew install a b c` aborts the whole batch.
+  brew_install_each() {
+    brew_failed=""
+    for p in $missing_brew; do
+      printf '\n==> brew install %s\n' "$p"
+      brew install "$p" || brew_failed="$brew_failed $p"
+    done
+    if [ -n "$brew_failed" ]; then
+      printf '\n%sFailed brew installs:%s%s\nCheck each with: brew info <name>\n' \
+        "$RED" "$RST" "$brew_failed"
+    fi
+  }
+
   if [ -n "$missing_brew" ]; then
     if command -v brew >/dev/null 2>&1; then
-      confirm_run brew "brew install $missing_brew"
+      confirm_run brew "brew_install_each   # one at a time: $missing_brew"
     else
       printf '%sSkipping brew group: Homebrew not found.%s\n' "$RED" "$RST"
     fi
@@ -280,15 +329,21 @@ if [ "$DO_INSTALL" -eq 1 ]; then
     fi
   fi
   if [ -n "$missing_gem" ]; then
-    if command -v gem >/dev/null 2>&1; then
-      for p in $missing_gem; do confirm_run gem "gem install $p"; done
-    else
-      printf '%sSkipping Ruby group: gem not found.%s\n' "$RED" "$RST"
-    fi
+    gem_bin="$(command -v gem 2>/dev/null || true)"
+    case "$gem_bin" in
+      "")
+        printf '%sSkipping Ruby group: gem not found.%s\n' "$RED" "$RST" ;;
+      /usr/bin/gem|/System/*)
+        printf '%sSkipping Ruby group: %s is the macOS system Ruby (old; needs sudo).%s\n' \
+          "$RED" "$gem_bin" "$RST"
+        printf '  Install Ruby first (brew install ruby, then put its bin first on PATH; or mise), and re-run.\n' ;;
+      *)
+        for p in $missing_gem; do confirm_run gem "gem install $p"; done ;;
+    esac
   fi
   if [ -n "$missing_cargo" ]; then
     if command -v cargo >/dev/null 2>&1; then
-      for p in $missing_cargo; do confirm_run cargo "cargo install $p"; done
+      for p in $missing_cargo; do confirm_run cargo "cargo install --locked $p"; done
     else
       printf '%sSkipping Rust group: cargo not found.%s\n' "$RED" "$RST"
     fi

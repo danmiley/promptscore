@@ -13,7 +13,7 @@ Invoked constantly, language-agnostic, broad payoff. Install these first.
 |------|---------|--------|----------------|
 | `rg` (ripgrep) | `ripgrep` | brew | (agent) Fast recursive content search; respects `.gitignore`. The search workhorse most coding agents shell out to. |
 | `fd` | `fd` | brew | (agent) Fast, gitignore-aware `find` replacement; simpler syntax. |
-| `ast-grep` (`sg`) | `ast-grep` | brew | (agent) Structural search and rewrite by syntax tree (tree-sitter). Find/rewrite "every `await` inside a `try`" reliably. The biggest capability gap vs regex-only agents. |
+| `ast-grep` | `ast-grep` | brew | (agent) Structural search and rewrite by syntax tree (tree-sitter). The `sg` alias is deprecated; call `ast-grep`. Find/rewrite "every `await` inside a `try`" reliably. The biggest capability gap vs regex-only agents. |
 | `jq` | `jq` | brew | (agent) JSON query/transform. Pipe API output, configs, and tool JSON through it. Essential. |
 | `yq` | `yq` | brew | (agent) YAML/TOML/XML processor, `jq`-like syntax. Config-heavy repos. |
 | `gh` | `gh` | brew | (agent) GitHub PRs, issues, checks, releases from the terminal; no scraping. Set `GH_PAGER=cat`. |
@@ -27,7 +27,7 @@ Frequent across common workflows; install when the work calls for it.
 | Tool | Install | Method | What it's for |
 |------|---------|--------|----------------|
 | `codex` | official standalone installer | manual | (agent/human) Agentic coding CLI for interactive repository work, non-interactive `codex exec` automation, and local review. Authenticate separately; use explicit sandbox and approval policy in unattended runs. |
-| `comby` | `comby` | brew | (agent) Structural search-and-replace across many languages; agent-driven refactors. |
+| `comby` | `comby` | brew (deprecated) | (agent) Structural search-and-replace across many languages. Homebrew deprecated the formula on 2026-01-13 (hard to build); prefer `ast-grep`. Not in the audit script. |
 | `ctags` (universal-ctags) | `universal-ctags` | brew | (agent) Symbol/tag index; cheap, fast, widely understood. |
 | `tokei` | `tokei` | brew | (agent) Fast LOC / language composition — "what is this codebase made of" in one call. |
 | `scc` | `scc` | brew | (agent) LOC + complexity + COCOMO estimate; very fast. |
@@ -36,7 +36,7 @@ Frequent across common workflows; install when the work calls for it.
 | `rga` (ripgrep-all) | `ripgrep-all` | brew | (agent) `rg` over PDFs, Office docs, archives, ebooks. Where ordinary grep breaks down. |
 | `repomix` | `repomix` | brew | (agent) Pack a repo into one token-counted AI-friendly file. Best for one-shot "dump this repo to a model" *outside* an agent loop. |
 | `code2prompt` | `code2prompt` | brew | (agent) Codebase → single LLM prompt with token counts. |
-| `tree-sitter` | `tree-sitter` | brew | (agent) Parse source to ASTs directly; build syntax-aware tooling. |
+| `tree-sitter` | `tree-sitter-cli` | brew | (agent) Parse source to ASTs directly; build syntax-aware tooling. |
 | `hyperfine` | `hyperfine` | brew | (agent) Command-line benchmarking; perf-sensitive refactors. |
 | `watchexec` | `watchexec` | brew | (agent) Run commands when files change. |
 | `entr` | `entr` | brew | (agent) Classic minimal file-watcher; rerun-on-change loops. |
@@ -61,7 +61,7 @@ High value, but only inside a specific domain. Install per-task, not by default.
 |------|---------|--------|----------------|
 | `magick compare` | `imagemagick` | brew | Pixel/math visual diff + heat map of changed regions. |
 | `odiff` | `odiff` | brew | Very fast pixel diff with percentage metadata; UI/screenshot regressions. |
-| `perceptualdiff` | `perceptualdiff` | brew | Perceptual diff — ignores visually irrelevant pixel changes. |
+| `perceptualdiff` | `perceptualdiff` | brew (deprecated) | Perceptual diff — ignores visually irrelevant pixel changes. Homebrew deprecated the formula on 2026-01-10; prefer `odiff` or `dssim`. Not in the audit script. |
 | `dssim` | `dssim` | brew | Structural-similarity diff for screenshots. |
 | `exiftool` | `exiftool` | brew | Inspect image/doc metadata and provenance. |
 | `ffmpeg`/`ffprobe` | `ffmpeg` | brew | Inspect, sample, transcode video/audio frames. |
@@ -85,13 +85,19 @@ High value, but only inside a specific domain. Install per-task, not by default.
 | `osv-scanner` | `osv-scanner` | brew | Dependency vulnerability scanning. |
 | `grype` | `grype` | brew | Filesystem/container vulnerability scanner. |
 | `syft` | `syft` | brew | Generate SBOMs. |
+
+### Rust library release compatibility
+| Tool | Install | Method | What it's for |
+|------|---------|--------|----------------|
 | `cargo-semver-checks` | `cargo-semver-checks` | cargo | Check Rust library API changes for semver violations against a pinned baseline. |
+| `cargo-public-api` | `cargo-public-api` | brew | List and diff a library's public API (one line per item); diff against a published version or between git refs. Needs a recent nightly toolchain installed (not active) to build rustdoc JSON. |
+| `cargo-hack` | `cargo-hack` | brew | Run a cargo command per feature or over the feature powerset, and on the declared `rust-version` (MSRV) or a range of toolchains. |
 
 ### Tabular data
 | Tool | Install | Method | What it's for |
 |------|---------|--------|----------------|
 | `mlr` (Miller) | `miller` | brew | `awk`/`sed`/`cut`/`jq` for CSV/TSV/JSON records. |
-| `xsv` | `xsv` | brew | Fast CSV slicing, stats, joins, sampling. |
+| `qsv` | `qsv` | brew | Fast CSV slicing, stats, joins, sampling; the maintained fork of `xsv`, whose formula Homebrew disabled (repository archived). `xan` is another maintained successor. |
 | `dasel` | `dasel` | brew | Query/mutate JSON/YAML/TOML/XML/CSV with one syntax. |
 | `sqlite-utils` | `sqlite-utils` | brew | Build quick local SQLite indexes from JSON/CSV/docs. |
 | `datasette` | `datasette` | uv | Explore SQLite in the browser. |
@@ -147,8 +153,8 @@ Mostly human-facing pretty-printers, ergonomics, or tools superseded by a Tier 1
 ---
 
 ## Recommended "install first" set
-`rg fd ast-grep jq yq gh tree sd` (Tier 1) plus `comby universal-ctags tokei gron rga hyperfine watchexec` (highest-value Tier 2). Add Tier 3 groups only when the task enters that domain.
+`rg fd ast-grep jq yq gh tree sd` (Tier 1) plus `universal-ctags tokei gron rga hyperfine watchexec shellcheck` (highest-value Tier 2). Add Tier 3 groups only when the task enters that domain.
 
 ## Caveats worth repeating
 - **Context-packers (`repomix`, `code2prompt`) help most *outside* an agent loop.** Inside an agent that does its own retrieval, they matter mainly for one-shot "dump this repo into a chat" workflows.
-- **Some formula names are easy to get wrong.** Verified mismatches: `delta`→`git-delta`, `difft`→`difftastic`, `sg`→`ast-grep`, `rga`→`ripgrep-all`, `mlr`→`miller`, `dot`→`graphviz`, `mmdc`→`mermaid-cli`, `tldr`→`tlrc`. If a `brew install` errors, `brew info <name>` is the arbiter.
+- **Some formula names are easy to get wrong.** Verified mismatches: `delta`→`git-delta`, `difft`→`difftastic`, `tree-sitter`→`tree-sitter-cli` (the `tree-sitter` formula is only the library), `rga`→`ripgrep-all`, `mlr`→`miller`, `dot`→`graphviz`, `mmdc`→`mermaid-cli`, `tldr`→`tlrc`. If a `brew install` errors, `brew info <name>` is the arbiter.

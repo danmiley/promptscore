@@ -3,7 +3,7 @@ name: cli-package-design
 description: Use when designing, contract-defining, or packaging a command-line tool that fronts a focused set of REST APIs for both humans and agents — one semantic interface with two renderers. Covers dual-mode interaction, command taxonomy that mirrors the API resource graph, JSON/JSONL output envelopes, exit-code classes, a machine-readable capability manifest, config/auth precedence, non-interactive/dry-run/mutation safety, packaging and distribution lanes, docs-from-command-model with a product site, and multi-surface versioning. Language-neutral design layer — route Rust implementation to rust-cli-app, Homebrew/release mechanics to rust-homebrew-distribution, product/manual build surfaces to rust-cli-product-surface and product-site-pages, and CLI tool selection to agent-cli-tools.
 license: MIT
 metadata:
-  version: "2"
+  version: "3"
   track: addon
   model-posture: any
 ---
